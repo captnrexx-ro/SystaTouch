@@ -6,7 +6,7 @@
 
 SystaTouch liest den Paradigma Compact C über das lokale Netzwerk aus. Die Integration bringt ein virtuelles Display, einen Menübaum und ein Beispieldashboard mit. Ein zusätzlicher Server oder ein Cloud-Konto ist dafür nicht erforderlich.
 
-**0.9.0** wurde mit dem Compact C V2.20 und deutscher Display-Sprache erprobt. Die deutsche Sprache am Regler ist erforderlich, weil die Integration die Seitentitel prüft. Die isolierten Integrationstests liefen mit Home Assistant Core 2026.12.4. Andere Regler, Displaysprachen, Solar- und Pelletanlagen sind noch nicht bestätigt.
+**0.9.1** wurde mit dem Compact C V2.20 und deutscher Display-Sprache erprobt. Die deutsche Sprache am Regler ist erforderlich, weil die Integration die Seitentitel prüft. Die isolierten Integrationstests liefen mit Home Assistant Core 2026.12.4. Andere Regler, Displaysprachen, Solar- und Pelletanlagen sind noch nicht bestätigt.
 
 ## Was lässt sich ablesen?
 
@@ -25,7 +25,7 @@ Die SD-Kartenanzeige gibt den Gerätestatus wieder. Sie liefert keine Dateien. E
 
 ## Installation
 
-**Über HACS** das Menü für benutzerdefinierte Repositories öffnen, `https://github.com/captnrexx-ro/SystaTouch` mit der Kategorie **Integration** hinzufügen und SystaTouch herunterladen. Für eine Vorabversion gegebenenfalls Beta-Versionen einblenden.
+**Über HACS** nach **SystaTouch** suchen und die Integration herunterladen. Falls sie im Katalog noch fehlt, das Menü für benutzerdefinierte Repositories öffnen, `https://github.com/captnrexx-ro/SystaTouch` mit der Kategorie **Integration** hinzufügen und SystaTouch herunterladen. Für eine Vorabversion gegebenenfalls Beta-Versionen einblenden.
 
 **Manuell** das Installationspaket entpacken und den gesamten Ordner `custom_components/systatouch` nach `/config/custom_components/systatouch` kopieren. Die Datei `manifest.json` muss direkt darin liegen.
 

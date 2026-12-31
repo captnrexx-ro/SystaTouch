@@ -198,7 +198,7 @@
       },
       "adjust": {
         "title": "Heizkreis einstellen",
-        "description": "Ein Regler-Schritt pro Auftrag. Grenzen dieser Installation für Fußpunkt 30–40 °C, Steilheit 1,0–1,6, Heizbetrieb 16–23 °C, Absenken 6–15 °C und Vorhaltezeit 60–180 min. Maximal 1 °C, 0,1 K/K oder 10 min Unterschied.",
+        "description": "Ein Regler-Schritt pro Auftrag. Grenzen dieser Installation für Fußpunkt 30–40 °C, Steilheit 1,0–1,6, Heizbetrieb 16–23 °C, Absenken 6–15 °C und Vorhaltezeit 60–180 min. Ein Schritt entspricht 1 °C, 0,1 K/K oder 2 min.",
         "data": {
           "field": "Parameter und bisheriger Wert",
           "target": "Neuer Wert ohne Einheit"

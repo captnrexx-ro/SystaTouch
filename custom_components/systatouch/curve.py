@@ -10,7 +10,7 @@ LIMITS = {
     "slope": (1, 1.6, 0.1),
     "heating_limit_temp": (16, 23, 1),
     "reduced_limit_temp": (6, 15, 1),
-    "preheat": (60, 180, 10),
+    "preheat": (60, 180, 2),
 }
 
 
@@ -32,9 +32,7 @@ class Change:
             raise ValueError
         low, high, delta = map(number, LIMITS[self.field])
         old, new = number(self.old), number(self.target)
-        if not (
-            low <= old <= high and low <= new <= high and 0 < abs(new - old) <= delta
-        ):
+        if not (low <= old <= high and low <= new <= high and abs(new - old) == delta):
             raise ValueError
         if self.field != "slope" and (old % 1 or new % 1):
             raise ValueError

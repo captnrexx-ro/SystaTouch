@@ -1,5 +1,11 @@
 # Änderungen
 
+## 0.9.1
+
+- Heizkreiseditor des Compact C V2.20 erkennt Teilansichten nach dem Öffnen eines geprüften Felds. Die Vorhaltezeit lässt sich in Schritten von zwei Minuten ändern.
+- [Gerätetest](ANLEITUNG.md) für alle fünf Felder mit separater Rücklesung nach Änderung und Rückstellung dokumentiert.
+- Beide Installationsanleitungen beginnen mit der Suche in HACS.
+
 ## 0.9.0
 
 - Nach längerer Displaybedienung bleiben die Startabfragen gestaffelt. Der Mindestabstand von 35 Sekunden zwischen den Starts gilt auch beim Übergang zur ersten regulären Abfrage.

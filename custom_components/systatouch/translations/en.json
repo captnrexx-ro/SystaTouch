@@ -198,7 +198,7 @@
       },
       "adjust": {
         "title": "Adjust heating circuit",
-        "description": "One controller step per request. Local limits for base 30–40 °C, slope 1.0–1.6, heating 16–23 °C, reduced 6–15 °C and preheat 60–180 min. Maximum difference 1 °C, 0.1 K/K or 10 min.",
+        "description": "One controller step per request. Local limits for base 30–40 °C, slope 1.0–1.6, heating 16–23 °C, reduced 6–15 °C and preheat 60–180 min. One step is 1 °C, 0.1 K/K or 2 min.",
         "data": {
           "field": "Setting and previous value",
           "target": "New value without unit"

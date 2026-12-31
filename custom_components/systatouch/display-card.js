@@ -314,7 +314,7 @@ class SystaTouchDisplay extends HTMLElement {
       .key i{height:9px;width:9px;border-radius:50%}.switches{margin:6px 0 16px}
       .axis{display:flex;justify-content:space-between;font-size:11px;color:var(--secondary-text-color);margin:2px 0}
       .times{font-variant-numeric:tabular-nums;font-size:14px;line-height:1.55;margin-bottom:10px}
-    </style><ha-card><header>SystaTouch <small>0.9.0</small></header>
+    </style><ha-card><header>SystaTouch <small>0.9.1</small></header>
     <section><div class="eyebrow">COMPACT C · LESEMODUS</div><h2 aria-live="polite"></h2>
     <div id="values"></div><nav></nav></section><footer></footer></ha-card>`;
     const el = (tag,parent,text,cls) => {

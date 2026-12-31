@@ -21,6 +21,8 @@ class ChangeTests(TestCase):
             ("base_temp", 35, 35),
             ("base_temp", 35, 37),
             ("preheat", 120, 150),
+            ("preheat", 120, 119),
+            ("preheat", 120, 110),
             ("slope", 1.3, 1.35),
             ("slope", 1.6, 1.7),
             ("slope", 1.3, "NaN"),
@@ -47,9 +49,19 @@ class ChangeTests(TestCase):
                 unit = m.field[-1]
                 raw = m.expected if m.expected is not None else 1
                 if m.expected is not None:
-                    screen.buttons.pop(23 if m.editing else 25)
+                    if m.editing:
+                        screen.buttons = {k: i.BUTTONS[k] for k in (3, 4, 25, 26)}
+                        screen.labels.clear()
+                    else:
+                        screen.buttons.pop(25)
                     if wrong == "buttons" and m.editing:
                         screen.buttons[4] = (0, 0, 1, 1)
+                    if wrong == "other_field" and m.editing:
+                        screen.labels[20, 53] = "Steilheit"
+                    if wrong == "cancel_missing" and m.editing:
+                        del screen.buttons[26]
+                    if wrong == "lost_context" and m.editing:
+                        screen.edit_field = None
                     if wrong == "stale" and m.key == 23:
                         raw += 1
                     if wrong == "target" and m.key == 25:
@@ -79,7 +91,14 @@ class ChangeTests(TestCase):
                 )
 
     def test_no_save_on_wrong_display(self):
-        for wrong in ["buttons", "target", "stale"]:
+        for wrong in [
+            "buttons",
+            "target",
+            "stale",
+            "other_field",
+            "cancel_missing",
+            "lost_context",
+        ]:
             keys = self.simulate(Change("base_temp", 35, 36), wrong)
             self.assertNotIn(25, keys)
             if wrong == "stale":

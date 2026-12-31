@@ -32,6 +32,7 @@ KEYS = HEATING_KEYS + tuple(row[0] for row in WATER_FIELDS)
 BUTTONS = BOUNDS | {
     23: (268, 210, 309, 237),
     25: (268, 210, 309, 237),
+    26: (10, 210, 51, 237),
     4: (102, 210, 143, 237),
     3: (170, 210, 211, 237),
 }
@@ -178,6 +179,7 @@ class InstallerScreen(p.Screen):
         if change is not None and (code is None or not isinstance(change, Change)):
             raise ValueError
         self.change = change
+        self.edit_field = None
         self.restore_only = code is None
         self.steps = 0
         if not self.restore_only:
@@ -212,9 +214,16 @@ class InstallerScreen(p.Screen):
             ):
                 raise AccessError("Code screen did not advance")
             raise p.NavigationTimeout("Installer page timeout")
-        if now < self.ready or any(
-            self.labels.get(k) != v for k, v in m.labels.items()
-        ):
+        if now < self.ready:
+            return p._NO_TOUCH
+        # V2.20 redraws only the value and controls in the field editor.
+        # Accept that delta only immediately after verifying this exact field.
+        if m.editing or (self.edit_field and m.expected is not None):
+            if self.edit_field != m.field or any(
+                k != (300, 133) and m.labels.get(k) != v for k, v in self.labels.items()
+            ):
+                return p._NO_TOUCH
+        elif any(self.labels.get(k) != v for k, v in m.labels.items()):
             return p._NO_TOUCH
         key = m.key
         role = None
@@ -246,10 +255,7 @@ class InstallerScreen(p.Screen):
             if self.data[name] != m.expected:
                 return p._NO_TOUCH
             if m.editing:
-                if (
-                    any(self.buttons.get(k) != BUTTONS[k] for k in (3, 4, 25))
-                    or 23 in self.buttons
-                ):
+                if self.buttons != {k: BUTTONS[k] for k in (3, 4, 25, 26)}:
                     return p._NO_TOUCH
             elif 25 in self.buttons or self.buttons.get(23) != BUTTONS[23]:
                 return p._NO_TOUCH
@@ -266,6 +272,8 @@ class InstallerScreen(p.Screen):
         if m.mark:
             self.pending_mark = True
         x, y, r, b = bounds
+        if m.field and m.expected is not None and not m.editing:
+            self.edit_field = m.field if key == 23 else None
         if m.editing and key in (3, 4):
             self.labels.pop((300, 133), None)
         elif key not in (3, 21):

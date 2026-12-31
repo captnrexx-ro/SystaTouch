@@ -15,14 +15,14 @@ SystaTouch reads a Paradigma Compact C heating controller directly over the loca
 
 ## Installation
 
-1. Back up your configuration. In HACS, add `https://github.com/captnrexx-ro/SystaTouch` as a custom repository of type **Integration**, then download SystaTouch. For a manual installation, extract the release ZIP and copy `custom_components/systatouch` to `/config/custom_components/systatouch`.
+1. Back up your configuration. In HACS, search for **SystaTouch** and download the integration. If it is not yet listed, add `https://github.com/captnrexx-ro/SystaTouch` as a custom repository of type **Integration**, then download SystaTouch. For a manual installation, extract the release ZIP and copy `custom_components/systatouch` to `/config/custom_components/systatouch`.
 2. Restart Home Assistant Core. Open **Settings → Devices & services → Add integration → SystaTouch** and enter the local IPv4 address of the controller. Allow local UDP traffic to port 8001 and the S-Touch port announced by the controller.
 3. Check the first readings. The reader shares the controller display with other clients. If it is busy, close the other session and retry later.
 4. Optionally import [dashboard.yaml](dashboard.yaml) into a new empty dashboard. Adapt the German entity IDs to your installation. The virtual display requires a Home Assistant administrator account.
 
 ## Installer access and privacy
 
-The optional installer mode reads eleven additional settings. Individual heating curve adjustments require explicit confirmation and are experimental. Check each change on the controller. Home Assistant stores the installer code locally in plain text and may include it in backups. Review diagnostic data before sharing it. Never post credentials or complete backups.
+The optional installer mode reads eleven additional settings. Individual heating curve adjustments require explicit confirmation and are experimental. See the [Compact C V2.20 test results](ANLEITUNG.md#einmalige-änderung-am-heizkreis-ab-060) for the observed step sizes and restored values. Check each change on the controller. Home Assistant stores the installer code locally in plain text and may include it in backups. Review diagnostic data before sharing it. Never post credentials or complete backups.
 
 [German user guide](ANLEITUNG.md) · [Diagnostics](DIAGNOSE.md) · [License](LICENSE)
 

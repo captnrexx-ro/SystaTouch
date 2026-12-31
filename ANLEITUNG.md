@@ -86,7 +86,21 @@ Die Ansichten in `dashboard.yaml` sind eine Vorlage. Ohne Freischaltung kann die
 
 ## Einmalige Änderung am Heizkreis ab 0.6.0
 
-**Erprobungsstand** · Die Editieransichten, Tastencodes und tatsächlichen Schrittweiten der fünf Felder sind am Gerät noch unbestätigt. Für einen ersten beaufsichtigten Test die aktuelle Regelung vor Ort prüfen und vorher einen einzelnen Wert sowie den Zielwert festlegen. Das Auswechseln der Integrationsdateien setzt geänderte Reglerwerte nicht zurück.
+**Praxistest für 0.9.1 am 31.12.2026** · Paradigma Compact C, Software V2.20 vom 25.01.2022, deutsche Anzeige, außentemperaturgeführter Heizkreis. Der Test lief über den S-Touch-Treiber auf einem lokalen Rechner. Die Bedienung über den Home-Assistant-Optionsdialog war kein Teil dieses Gerätetests.
+
+| Feld | Regler | Schritt | Vorher | Nach Änderung ausgelesen | Nach Rückstellung ausgelesen |
+|---|---|---|---|---|---|
+| Fußpunkt | V2.20 | 1 °C | 35 °C | 34 °C | 35 °C |
+| Steilheit | V2.20 | 0,1 K/K | 1,3 K/K | 1,2 K/K | 1,3 K/K |
+| Heizgrenze Heizbetrieb | V2.20 | 1 °C | 20 °C | 21 °C | 20 °C |
+| Heizgrenze Absenken | V2.20 | 1 °C | 10 °C | 11 °C | 10 °C |
+| Vorhaltezeit Aufheizen | V2.20 | 2 min | 120 min | 118 min | 120 min |
+
+Jeder Versuch betraf ein einzelnes Feld. Nach dem Öffnen (Taste 23) sendete der Regler nur den Wert und die Bedienelemente. Der Treiber ordnet diese Teilansicht dem zuvor geprüften Feld zu. Je ein Tastendruck auf Plus (3) oder Minus (4) änderte den angezeigten Wert um den angegebenen Schritt. Gespeichert wurde nur bei passendem Zielwert (25). Nach jeder Änderung und jeder Rückstellung wurden alle elf Anlagendaten in einer neuen Sitzung abgefragt. Die übrigen zehn Werte blieben gleich. Nach jedem Versuch stimmten alle elf mit dem Ausgangszustand überein.
+
+Bei einem Vorversuch mit Ziel 110 min zeigte ein Minusdruck 118 min. Die Zielwertprüfung verhinderte das Speichern. Eine erneute Abfrage ergab weiterhin 120 min. Für diese Reglerversion gilt am geprüften Arbeitspunkt eine Schrittweite von zwei Minuten.
+
+Die Angaben gelten für dieses Gerät und die geprüften Werte. Andere Firmwarestände und Bereichsgrenzen wurden nicht geprüft. Das Auswechseln der Integrationsdateien setzt geänderte Reglerwerte nicht zurück.
 
 1. Im Fachhandwerker-Modus müssen die Anlagendaten vollständig vorliegen. Das Display während des gesamten Vorgangs frei lassen.
 2. Unter **Einstellungen → Geräte & Dienste → SystaTouch → Konfigurieren** die einmalige Änderung wählen. Andere Eingaben im Startformular werden dabei verworfen.
@@ -94,13 +108,13 @@ Die Ansichten in `dashboard.yaml` sind eine Vorlage. Ohne Freischaltung kann die
 4. Die Integration liest alle elf Werte, prüft den Ausgangswert und die Regelungsart „Außentemperatur“ und protokolliert den Auftrag mit bisherigem Wert vor der Bearbeitung. Eine laufende Abfrage blockiert den Auftrag. Jeder Auftrag erlaubt nur einen Plus- oder Minusdruck. Erst bei passender Anzeige des Zielwerts wird die Speichertaste ausgelöst.
 5. Die Integration liest nach der Bearbeitung in einer weiteren Sitzung alle elf Werte zurück. Nur wenn der Zielwert stimmt und alle zehn übrigen Werte unverändert sind, gilt der Auftrag als bestätigt. Ein Leseerfolg verschiebt die nächste automatische Anlagendatenabfrage um 24 Stunden.
 
-| Feld | Lokaler Bereich | Maximale Differenz je Auftrag |
+| Feld | Lokaler Bereich | Schritt je Auftrag |
 |---|---|---|
 | Fußpunkt | 30–40 °C | 1 °C |
 | Steilheit | 1,0–1,6 K/K | 0,1 K/K |
 | Heizgrenze Heizbetrieb | 16–23 °C | 1 °C |
 | Heizgrenze Absenken | 6–15 °C | 1 °C |
-| Vorhaltezeit | 60–180 min | 10 min |
+| Vorhaltezeit | 60–180 min | 2 min |
 
 Diese Grenzen sind für den Test um die bisherigen Werte der Anlage gewählt. Die Schrittweite des Reglers kann abweichen. Bei unklarem Ausgang, unerwartetem Wert oder Verbindungsverlust keine automatische Wiederholung und keine automatische Rückschreibung. Den tatsächlichen Wert, die Anzeige und die Bedienteilrolle vor Ort prüfen. Danach über „Anlagendaten aktualisieren“ neu lesen. Zum Zurücksetzen den protokollierten Ausgangswert nach Prüfung als eigenen Auftrag bestätigen oder direkt am Regler einstellen.
 
