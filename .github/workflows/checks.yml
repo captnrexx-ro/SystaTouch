@@ -22,7 +22,6 @@ jobs:
           persist-credentials: false
       - uses: home-assistant/actions/hassfest@master
   hacs:
-    if: github.event.repository.private == false
     runs-on: ubuntu-latest
     steps:
       - uses: hacs/action@main
