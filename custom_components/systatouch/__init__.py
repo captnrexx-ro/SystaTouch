@@ -8,6 +8,7 @@ from time import monotonic
 from homeassistant.config_entries import ConfigEntry
 from homeassistant.const import CONF_HOST, Platform
 from homeassistant.core import CoreState, HomeAssistant, callback
+from homeassistant.helpers import config_validation as cv
 from homeassistant.helpers.start import async_at_started
 from homeassistant.helpers.storage import Store
 from homeassistant.helpers.update_coordinator import DataUpdateCoordinator, UpdateFailed
@@ -34,6 +35,7 @@ DEFAULTS = {key: limits[0] for key, limits in LIMITS.items()} | {
 _LOGGER = logging.getLogger(__name__)
 
 DOMAIN = "systatouch"
+CONFIG_SCHEMA = cv.config_entry_only_config_schema(DOMAIN)
 PLATFORMS = [Platform.SENSOR, Platform.BUTTON]
 
 
