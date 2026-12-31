@@ -1,0 +1,184 @@
+views:
+- title: SystaTouch
+  path: systatouch
+  type: sections
+  max_columns: 3
+  sections:
+  - type: grid
+    cards:
+    - type: heading
+      heading: Ablesung
+    - type: entities
+      show_header_toggle: false
+      entities:
+      - entity: sensor.systatouch_letzte_ablesung
+        name: Letzte Ablesung
+      - entity: sensor.systatouch_abfrage
+        name: Abfrage
+      - entity: sensor.systatouch_kesseldruck
+        name: Kesseldruck
+      - entity: sensor.systatouch_kesselstatus
+        name: Kesselstatus
+      - entity: sensor.systatouch_storung_kessel
+        name: Störung Kessel
+      - entity: sensor.systatouch_storung_fuhler
+        name: Störung Fühler
+  - type: grid
+    cards:
+    - type: heading
+      heading: Heizkreis
+    - type: entities
+      show_header_toggle: false
+      entities:
+      - entity: sensor.systatouch_heizkreis_betriebsart
+        name: Heizkreis Betriebsart
+      - entity: sensor.systatouch_aussentemperatur
+        name: Außentemperatur
+      - entity: sensor.systatouch_vorlaufsolltemperatur
+        name: Vorlaufsolltemperatur
+      - entity: sensor.systatouch_raumsolltemperatur
+        name: Raumsolltemperatur
+      - entity: sensor.systatouch_raumsoll_normal
+        name: Raumsoll Normal
+      - entity: sensor.systatouch_raumsoll_komfort
+        name: Raumsoll Komfort
+      - entity: sensor.systatouch_raumsoll_absenken
+        name: Raumsoll Absenken
+  - type: grid
+    cards:
+    - type: heading
+      heading: Warmwasser
+    - type: entities
+      show_header_toggle: false
+      entities:
+      - entity: sensor.systatouch_warmwasser
+        name: Warmwasser
+      - entity: sensor.systatouch_warmwasser_soll
+        name: Warmwasser Soll
+      - entity: sensor.systatouch_zirkulationsrucklauf
+        name: Zirkulationsrücklauf
+      - entity: sensor.systatouch_warmwasser_einmalig_erwarmen_aktiv
+        name: Warmwasser einmalig erwärmen aktiv
+      - entity: sensor.systatouch_warmwasser_normal
+        name: Warmwasser Normal
+      - entity: sensor.systatouch_warmwasser_komfort
+        name: Warmwasser Komfort
+      - sensor.systatouch_warmwasser_nach_heizzeitprogramm
+      - sensor.systatouch_zirkulation_nach_warmwasserprogramm
+  - type: grid
+    cards:
+    - type: heading
+      heading: Kessel
+    - type: entities
+      show_header_toggle: false
+      entities:
+      - entity: sensor.systatouch_kesselvorlauf
+        name: Kesselvorlauf
+      - entity: sensor.systatouch_kesselrucklauf
+        name: Kesselrücklauf
+      - entity: sensor.systatouch_kesselbetriebsstunden
+        name: Kesselbetriebsstunden
+      - entity: sensor.systatouch_kesselstarts
+        name: Kesselstarts
+    - type: history-graph
+      title: Kesseldruck der letzten 7 Tage
+      hours_to_show: 168
+      entities:
+      - sensor.systatouch_kesseldruck
+  - type: grid
+    cards:
+    - type: heading
+      heading: Regler
+    - type: entities
+      show_header_toggle: false
+      entities:
+      - entity: sensor.systatouch_reglerbetrieb
+        name: Reglerbetrieb
+      - entity: sensor.systatouch_gebaudeleitsystem
+        name: Gebäudeleitsystem
+      - entity: sensor.systatouch_sd_karte
+        name: SD-Karte
+      - entity: sensor.systatouch_systaweb_status
+        name: SystaWeb Status
+      - entity: sensor.systatouch_hardware
+        name: Hardware
+      - entity: sensor.systatouch_software
+        name: Software
+      - entity: sensor.systatouch_basis_system
+        name: Basis-System
+- title: Fachhandwerker
+  path: fachhandwerker
+  icon: mdi:heating-coil
+  type: sections
+  max_columns: 2
+  sections:
+  - type: grid
+    cards:
+    - type: heading
+      heading: Heizkennlinie
+    - type: entities
+      show_header_toggle: false
+      entities:
+      - sensor.systatouch_regelungsart
+      - sensor.systatouch_heizkurve_fusspunkt
+      - sensor.systatouch_heizkurve_steilheit
+      - sensor.systatouch_maximaler_vorlauf
+      - sensor.systatouch_kesseluberhohung
+    - type: heading
+      heading: Heizgrenzen und Start
+    - type: entities
+      show_header_toggle: false
+      entities:
+      - sensor.systatouch_heizgrenze_heizbetrieb
+      - sensor.systatouch_heizgrenze_absenken
+      - sensor.systatouch_frostschutz_aussen
+      - sensor.systatouch_vorhaltezeit
+    - type: heading
+      heading: Warmwasser und Zirkulation
+    - type: entities
+      show_header_toggle: false
+      entities:
+      - sensor.systatouch_schaltdifferenz_warmwasser
+      - sensor.systatouch_schaltdifferenz_zirkulationspumpe
+  - type: grid
+    cards:
+    - type: heading
+      heading: Abfrage
+    - type: entities
+      show_header_toggle: false
+      entities:
+      - sensor.systatouch_anlagendaten_status
+      - sensor.systatouch_anlagendaten_gelesen
+      - button.systatouch_anlagendaten_aktualisieren
+    - type: history-graph
+      title: Vorlauf und Rücklauf
+      hours_to_show: 24
+      entities:
+      - sensor.systatouch_vorlaufsolltemperatur
+      - sensor.systatouch_kesselvorlauf
+      - sensor.systatouch_kesselrucklauf
+    - type: markdown
+      title: Änderungen am Heizkreis
+      content: |
+        Einzelauftrag über Einstellungen → Geräte & Dienste → SystaTouch → Konfigurieren.
+        {% set fields = {'base_temp':'Fußpunkt °C','slope':'Steilheit K/K','heating_limit_temp':'Heizgrenze Betrieb °C','reduced_limit_temp':'Heizgrenze Absenken °C','preheat':'Vorhaltezeit min'} %}
+        {% set results = {'verified':'bestätigt','unconfirmed':'ungeklärt','mismatch':'Abweichung'} %}
+        {% for c in state_attr('sensor.systatouch_anlagendaten_status','changes') or [] %}
+        **{{ as_local(as_datetime(c.at)).strftime('%d.%m.%Y %H:%M') }}** · {{ fields[c.field] }}
+        {{ c.old }} → {{ c.target }} · {{ results[c.result] }}{% if c.result == 'mismatch' %} (gelesen {{ c.actual }}){% endif %}
+
+        {% else %}
+        Noch keine Änderung protokolliert.
+        {% endfor %}
+- title: Display
+  path: display
+  icon: mdi:monitor-dashboard
+  type: sections
+  max_columns: 1
+  sections:
+  - type: grid
+    cards:
+    - type: custom:systatouch-display
+      grid_options:
+        columns: 12
+        rows: auto

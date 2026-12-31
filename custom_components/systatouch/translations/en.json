@@ -1,0 +1,236 @@
+{
+  "config": {
+    "step": {
+      "user": {
+        "title": "SystaTouch",
+        "description": "Local Compact C with German display. Each reading occupies S-Touch for about one minute.",
+        "data": {
+          "host": "Controller IPv4 address"
+        }
+      }
+    },
+    "error": {
+      "invalid_host": "Enter a private IPv4 address.",
+      "cannot_connect": "Cannot reach Compact C over S-Touch."
+    },
+    "abort": {
+      "already_configured": "Controller already configured."
+    }
+  },
+  "entity": {
+    "sensor": {
+      "pressure": {
+        "name": "Boiler pressure"
+      },
+      "flow_temp": {
+        "name": "Boiler flow"
+      },
+      "return_temp": {
+        "name": "Boiler return"
+      },
+      "boiler_status": {
+        "name": "Boiler status"
+      },
+      "hours": {
+        "name": "Boiler operating hours"
+      },
+      "starts": {
+        "name": "Boiler starts"
+      },
+      "program": {
+        "name": "Heating mode"
+      },
+      "room_target_temp": {
+        "name": "Room setpoint"
+      },
+      "outdoor_temp": {
+        "name": "Outdoor temperature"
+      },
+      "flow_target_temp": {
+        "name": "Flow setpoint"
+      },
+      "normal_temp": {
+        "name": "Normal room setpoint"
+      },
+      "comfort_temp": {
+        "name": "Comfort room setpoint"
+      },
+      "reduced_temp": {
+        "name": "Reduced room setpoint"
+      },
+      "water_temp": {
+        "name": "Hot water"
+      },
+      "water_target_temp": {
+        "name": "Hot water target"
+      },
+      "circulation_temp": {
+        "name": "Circulation return"
+      },
+      "water_once": {
+        "name": "One-off water heating active"
+      },
+      "water_normal_temp": {
+        "name": "Normal hot water setpoint"
+      },
+      "water_comfort_temp": {
+        "name": "Comfort hot water setpoint"
+      },
+      "probe_fault": {
+        "name": "Probe fault"
+      },
+      "boiler_fault": {
+        "name": "Boiler fault"
+      },
+      "mode": {
+        "name": "Controller mode"
+      },
+      "systaweb": {
+        "name": "SystaWeb status"
+      },
+      "sd_card": {
+        "name": "SD card"
+      },
+      "building_link": {
+        "name": "Building management"
+      },
+      "software": {
+        "name": "Software"
+      },
+      "hardware": {
+        "name": "Hardware"
+      },
+      "base": {
+        "name": "Base system"
+      },
+      "last_read": {
+        "name": "Last reading"
+      },
+      "scan": {
+        "name": "Read status",
+        "state": {
+          "complete": "Complete",
+          "partial": "Partial"
+        }
+      },
+      "base_temp": {
+        "name": "Heating curve base"
+      },
+      "slope": {
+        "name": "Heating curve slope"
+      },
+      "control": {
+        "name": "Control mode"
+      },
+      "max_flow_temp": {
+        "name": "Maximum flow temperature"
+      },
+      "heating_limit_temp": {
+        "name": "Heating limit"
+      },
+      "reduced_limit_temp": {
+        "name": "Setback heating limit"
+      },
+      "freeze_temp": {
+        "name": "Outdoor frost threshold"
+      },
+      "preheat": {
+        "name": "Preheat time"
+      },
+      "boiler_lift": {
+        "name": "Boiler temperature boost"
+      },
+      "installation_read": {
+        "name": "Installation data read"
+      },
+      "installation_status": {
+        "name": "Installation data status",
+        "state": {
+          "complete": "Complete",
+          "pending": "Pending",
+          "failed": "Read failed",
+          "restore": "Role recovery pending",
+          "paused": "Access unconfirmed – refresh installation data",
+          "access": "Reauthorize"
+        }
+      },
+      "water_delta": {
+        "name": "Hot water differential"
+      },
+      "circulation_delta": {
+        "name": "Circulation pump differential"
+      },
+      "water_follows_heating": {
+        "name": "Hot water follows heating schedule"
+      },
+      "circulation_follows_water": {
+        "name": "Circulation follows hot water schedule"
+      }
+    },
+    "button": {
+      "read_installation": {
+        "name": "Refresh installation data"
+      }
+    }
+  },
+  "options": {
+    "step": {
+      "init": {
+        "title": "SystaTouch",
+        "description": "Saving reloads SystaTouch only. Full scans include boiler values. Retries wait 10 seconds. Diagnostics include timing and results per attempt.",
+        "data": {
+          "boiler_minutes": "Boiler interval (minutes, 5–120)",
+          "full_hours": "Full scan (hours, 1–24)",
+          "retries": "Additional attempts (0–2)",
+          "page_delay_ms": "Page change delay (ms, 500–3000)",
+          "page_timeout_s": "Menu page timeout (seconds, 4–30)",
+          "diagnostic_mode": "Extended diagnostics",
+          "installer_enabled": "Installer mode (read installation data)",
+          "adjust": "Change one heating setting once (discard other edits)"
+        }
+      },
+      "installer": {
+        "title": "Installer mode",
+        "description": "The Compact C verifies the code. HA stores it locally for daily reads. SystaTouch temporarily switches the display role if needed and restores it afterwards. Heating settings stay unchanged.",
+        "data": {
+          "password": "Four-digit access code"
+        }
+      },
+      "adjust": {
+        "title": "Adjust heating circuit",
+        "description": "One controller step per request. Local limits for base 30–40 °C, slope 1.0–1.6, heating 16–23 °C, reduced 6–15 °C and preheat 60–180 min. Maximum difference 1 °C, 0.1 K/K or 10 min.",
+        "data": {
+          "field": "Setting and previous value",
+          "target": "New value without unit"
+        }
+      },
+      "confirm_change": {
+        "title": "Compact C change",
+        "description": "Change **{field}** from {old} {unit} to **{target} {unit}**? Confirm within two minutes. Keep the display free.",
+        "data": {
+          "confirm": "Save this value on the controller"
+        }
+      }
+    },
+    "error": {
+      "interval_order": "The full interval must be at least as long as the boiler interval.",
+      "invalid_format": "Enter four digits between 0001 and 0099.",
+      "not_verified": "Access not confirmed. Check the code and controller display.",
+      "restore": "Display role restoration pending. Check the controller.",
+      "cannot_connect": "Display busy or read failed. Try again later.",
+      "invalid_target": "Check range and step size."
+    },
+    "progress": {
+      "reading": "Reading installation data and checking the display role. This takes about one minute.",
+      "writing": "Checking, adjusting and reading again. This takes several minutes."
+    },
+    "abort": {
+      "verified": "Change verified by a fresh read of all eleven values.",
+      "stale": "Unexpected previous value or mode. No change.",
+      "mismatch": "Readback differs. Check all settings.",
+      "blocked": "Change blocked. Check access and installation data.",
+      "unconfirmed": "Result uncertain. Inspect display and role, then refresh installation data.",
+      "cancelled": "Unconfirmed or expired."
+    }
+  }
+}

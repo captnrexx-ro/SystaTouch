@@ -1,0 +1,236 @@
+{
+  "config": {
+    "step": {
+      "user": {
+        "title": "SystaTouch",
+        "description": "Lokale Abfrage des Compact C mit deutschem Display. S-Touch ist bei jeder Ablesung ungefähr eine Minute belegt.",
+        "data": {
+          "host": "IPv4-Adresse des Reglers"
+        }
+      }
+    },
+    "error": {
+      "invalid_host": "Private IPv4-Adresse angeben.",
+      "cannot_connect": "Compact C über S-Touch nicht erreichbar."
+    },
+    "abort": {
+      "already_configured": "Regler bereits eingerichtet."
+    }
+  },
+  "entity": {
+    "sensor": {
+      "pressure": {
+        "name": "Kesseldruck"
+      },
+      "flow_temp": {
+        "name": "Kesselvorlauf"
+      },
+      "return_temp": {
+        "name": "Kesselrücklauf"
+      },
+      "boiler_status": {
+        "name": "Kesselstatus"
+      },
+      "hours": {
+        "name": "Kesselbetriebsstunden"
+      },
+      "starts": {
+        "name": "Kesselstarts"
+      },
+      "program": {
+        "name": "Heizkreis Betriebsart"
+      },
+      "room_target_temp": {
+        "name": "Raumsolltemperatur"
+      },
+      "outdoor_temp": {
+        "name": "Außentemperatur"
+      },
+      "flow_target_temp": {
+        "name": "Vorlaufsolltemperatur"
+      },
+      "normal_temp": {
+        "name": "Raumsoll Normal"
+      },
+      "comfort_temp": {
+        "name": "Raumsoll Komfort"
+      },
+      "reduced_temp": {
+        "name": "Raumsoll Absenken"
+      },
+      "water_temp": {
+        "name": "Warmwasser"
+      },
+      "water_target_temp": {
+        "name": "Warmwasser Soll"
+      },
+      "circulation_temp": {
+        "name": "Zirkulationsrücklauf"
+      },
+      "water_once": {
+        "name": "Warmwasser einmalig erwärmen aktiv"
+      },
+      "water_normal_temp": {
+        "name": "Warmwasser Normal"
+      },
+      "water_comfort_temp": {
+        "name": "Warmwasser Komfort"
+      },
+      "probe_fault": {
+        "name": "Störung Fühler"
+      },
+      "boiler_fault": {
+        "name": "Störung Kessel"
+      },
+      "mode": {
+        "name": "Reglerbetrieb"
+      },
+      "systaweb": {
+        "name": "SystaWeb Status"
+      },
+      "sd_card": {
+        "name": "SD-Karte"
+      },
+      "building_link": {
+        "name": "Gebäudeleitsystem"
+      },
+      "software": {
+        "name": "Software"
+      },
+      "hardware": {
+        "name": "Hardware"
+      },
+      "base": {
+        "name": "Basis-System"
+      },
+      "last_read": {
+        "name": "Letzte Ablesung"
+      },
+      "scan": {
+        "name": "Abfrage",
+        "state": {
+          "complete": "Vollständig",
+          "partial": "Unvollständig"
+        }
+      },
+      "base_temp": {
+        "name": "Heizkurve Fußpunkt"
+      },
+      "slope": {
+        "name": "Heizkurve Steilheit"
+      },
+      "control": {
+        "name": "Regelungsart"
+      },
+      "max_flow_temp": {
+        "name": "Maximaler Vorlauf"
+      },
+      "heating_limit_temp": {
+        "name": "Heizgrenze Heizbetrieb"
+      },
+      "reduced_limit_temp": {
+        "name": "Heizgrenze Absenken"
+      },
+      "freeze_temp": {
+        "name": "Frostschutz außen"
+      },
+      "preheat": {
+        "name": "Vorhaltezeit"
+      },
+      "boiler_lift": {
+        "name": "Kesselüberhöhung"
+      },
+      "installation_read": {
+        "name": "Anlagendaten gelesen"
+      },
+      "installation_status": {
+        "name": "Anlagendaten Status",
+        "state": {
+          "complete": "Vollständig",
+          "pending": "Wartet",
+          "failed": "Lesefehler",
+          "restore": "Rückstellung ausstehend",
+          "paused": "Zugang unbestätigt – Anlagendaten aktualisieren",
+          "access": "Erneut freischalten"
+        }
+      },
+      "water_delta": {
+        "name": "Schaltdifferenz Warmwasser"
+      },
+      "circulation_delta": {
+        "name": "Schaltdifferenz Zirkulationspumpe"
+      },
+      "water_follows_heating": {
+        "name": "Warmwasser nach Heizzeitprogramm"
+      },
+      "circulation_follows_water": {
+        "name": "Zirkulation nach Warmwasserprogramm"
+      }
+    },
+    "button": {
+      "read_installation": {
+        "name": "Anlagendaten aktualisieren"
+      }
+    }
+  },
+  "options": {
+    "step": {
+      "init": {
+        "title": "SystaTouch",
+        "description": "Speichern startet nur SystaTouch neu. Eine Vollabfrage enthält alle Kesselwerte. Wiederholungen erfolgen nach 10 Sekunden. Die Diagnose ergänzt Laufzeiten und Ergebnisse je Versuch.",
+        "data": {
+          "boiler_minutes": "Kesselintervall (Minuten, 5–120)",
+          "full_hours": "Vollabfrage (Stunden, 1–24)",
+          "retries": "Zusätzliche Versuche (0–2)",
+          "page_delay_ms": "Wartezeit nach Seitenwechsel (ms, 500–3000)",
+          "page_timeout_s": "Zeitlimit je Menüseite (Sekunden, 4–30)",
+          "diagnostic_mode": "Erweiterte Diagnose",
+          "installer_enabled": "Fachhandwerker-Modus (Anlagendaten lesen)",
+          "adjust": "Einmalig einen Heizwert ändern (andere Eingaben werden verworfen)"
+        }
+      },
+      "installer": {
+        "title": "Fachhandwerker-Modus",
+        "description": "Der Compact C prüft den Code. HA speichert ihn lokal für tägliche Abfragen. SystaTouch wechselt bei Bedarf vorübergehend die Bedienteilrolle und stellt sie anschließend zurück. Heizparameter bleiben unverändert.",
+        "data": {
+          "password": "Vierstelliger Zugangscode"
+        }
+      },
+      "adjust": {
+        "title": "Heizkreis einstellen",
+        "description": "Ein Regler-Schritt pro Auftrag. Grenzen dieser Installation für Fußpunkt 30–40 °C, Steilheit 1,0–1,6, Heizbetrieb 16–23 °C, Absenken 6–15 °C und Vorhaltezeit 60–180 min. Maximal 1 °C, 0,1 K/K oder 10 min Unterschied.",
+        "data": {
+          "field": "Parameter und bisheriger Wert",
+          "target": "Neuer Wert ohne Einheit"
+        }
+      },
+      "confirm_change": {
+        "title": "Änderung am Compact C",
+        "description": "**{field}** von {old} {unit} auf **{target} {unit}** ändern? Innerhalb von zwei Minuten bestätigen. Das Display während der Prüfung frei lassen.",
+        "data": {
+          "confirm": "Diesen Wert am Regler speichern"
+        }
+      }
+    },
+    "error": {
+      "interval_order": "Das Intervall der Vollabfrage muss mindestens so lang wie das Kesselintervall sein.",
+      "invalid_format": "Vier Ziffern im Bereich 0001 bis 0099 eingeben.",
+      "not_verified": "Zugriff nicht bestätigt. Code und Anzeige am Regler prüfen.",
+      "restore": "Bedienteilrolle noch nicht wiederhergestellt. Anzeige am Regler prüfen.",
+      "cannot_connect": "Display belegt oder Abfrage fehlgeschlagen. Später erneut versuchen.",
+      "invalid_target": "Bereich und Schrittweite prüfen."
+    },
+    "progress": {
+      "reading": "Anlagendaten lesen und Bedienteilrolle prüfen. Das dauert etwa eine Minute.",
+      "writing": "Prüfen, ändern und erneut lesen. Dies dauert einige Minuten."
+    },
+    "abort": {
+      "verified": "Änderung durch neue Abfrage aller elf Werte bestätigt.",
+      "stale": "Ausgangswert oder Regelungsart abweichend. Keine Änderung.",
+      "mismatch": "Rücklesung weicht ab. Alle Anlagendaten prüfen.",
+      "blocked": "Änderung gesperrt. Anlagendaten und Zugang prüfen.",
+      "unconfirmed": "Ergebnis unklar. Anzeige und Rolle am Regler prüfen, dann Anlagendaten neu lesen.",
+      "cancelled": "Nicht bestätigt oder Zeit abgelaufen."
+    }
+  }
+}

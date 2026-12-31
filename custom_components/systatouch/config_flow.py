@@ -1,0 +1,239 @@
+"""Configure by private IPv4 address. Session data is never persisted."""
+
+from time import monotonic
+
+import voluptuous as vol
+from homeassistant import config_entries
+from homeassistant.const import CONF_HOST
+from homeassistant.core import callback
+from homeassistant.helpers.selector import (
+    TextSelector,
+    TextSelectorConfig,
+    TextSelectorType,
+)
+
+from . import DEFAULTS, DOMAIN, LIMITS, installer, protocol
+from .curve import LIMITS as CHANGE_LIMITS
+from .curve import Change, number
+
+
+class SystaTouchFlow(config_entries.ConfigFlow, domain=DOMAIN):
+    VERSION = 1
+
+    @staticmethod
+    @callback
+    def async_get_options_flow(config_entry):
+        return SystaOptionsFlow()
+
+    async def async_step_user(self, user_input=None):
+        errors = {}
+        if user_input is not None:
+            try:
+                host = protocol.local_ip(user_input[CONF_HOST].strip())
+                identity = await protocol.identify(host)
+            except ValueError:
+                errors[CONF_HOST] = "invalid_host"
+            except (OSError, protocol.DisplayError):
+                errors["base"] = "cannot_connect"
+            else:
+                await self.async_set_unique_id(identity)
+                self._abort_if_unique_id_configured()
+                return self.async_create_entry(
+                    title="Compact C", data={CONF_HOST: host}
+                )
+        return self.async_show_form(
+            step_id="user",
+            data_schema=vol.Schema({vol.Required(CONF_HOST): str}),
+            errors=errors,
+        )
+
+
+class SystaOptionsFlow(config_entries.OptionsFlowWithReload):
+    """Keep one-off changes separate from persistent polling options."""
+
+    async def async_step_init(self, user_input=None):
+        errors = {}
+        values = DEFAULTS | dict(self.config_entry.options)
+        if user_input is not None:
+            if user_input.get("adjust"):
+                access = self.config_entry.runtime_data.access
+                if (
+                    not access.enabled
+                    or access.status != "complete"
+                    or not user_input.get("installer_enabled")
+                ):
+                    return self.async_abort(reason="blocked")
+                return await self.async_step_adjust()
+            values.update({k: v for k, v in user_input.items() if k != "adjust"})
+            if values["full_hours"] * 60 < values["boiler_minutes"]:
+                errors["full_hours"] = "interval_order"
+            else:
+                if values.get("installer_enabled"):
+                    if not self.config_entry.options.get(
+                        "installer_enabled"
+                    ) or not self.config_entry.runtime_data.access.config.get(
+                        "password"
+                    ):
+                        self.pending_options = values
+                        return await self.async_step_installer()
+                else:
+                    values.pop("installer_enabled", None)
+                return self.async_create_entry(title="", data=values)
+        fields = {
+            vol.Required(key, default=values[key]): vol.All(
+                vol.Coerce(int), vol.Range(min=low, max=high)
+            )
+            for key, (_, low, high) in LIMITS.items()
+        }
+        fields[vol.Required("diagnostic_mode", default=values["diagnostic_mode"])] = (
+            bool
+        )
+        fields[
+            vol.Optional(
+                "installer_enabled", default=values.get("installer_enabled", False)
+            )
+        ] = bool
+        if self.config_entry.options.get("installer_enabled"):
+            fields[vol.Optional("adjust", default=False)] = bool
+        return self.async_show_form(
+            step_id="init", data_schema=vol.Schema(fields), errors=errors
+        )
+
+    async def async_step_installer(self, user_input=None):
+        errors = {}
+        if user_input is not None:
+            code = user_input["password"]
+            if installer.valid_code(code):
+                self.code = code
+                self.check = self.hass.async_create_task(self._verify())
+                return await self.async_step_check()
+            errors["password"] = "invalid_format"
+        elif getattr(self, "failure", None):
+            errors["base"] = self.failure
+        return self.async_show_form(
+            step_id="installer",
+            data_schema=vol.Schema(
+                {
+                    vol.Required("password"): TextSelector(
+                        TextSelectorConfig(type=TextSelectorType.PASSWORD)
+                    )
+                }
+            ),
+            errors=errors,
+        )
+
+    async def _verify(self):
+        try:
+            self.snapshot = await self.config_entry.runtime_data.access.verify(
+                self.code
+            )
+        except installer.AccessError:
+            self.failure = "not_verified"
+        except installer.RestoreError:
+            self.failure = "restore"
+        except (protocol.DisplayError, OSError):
+            self.failure = "cannot_connect"
+        else:
+            self.failure = None
+        if self.failure:
+            self.code = None
+
+    async def async_step_check(self, user_input=None):
+        if not self.check.done():
+            return self.async_show_progress(
+                step_id="check", progress_action="reading", progress_task=self.check
+            )
+        self.check.result()
+        return self.async_show_progress_done(
+            next_step_id="installer" if self.failure else "finish"
+        )
+
+    async def async_step_finish(self, user_input=None):
+        await self.config_entry.runtime_data.access.authorize(self.code, self.snapshot)
+        self.code = None
+        return self.async_create_entry(title="", data=self.pending_options)
+
+    async def async_step_adjust(self, user_input=None):
+        errors = {}
+        access = self.config_entry.runtime_data.access
+        if not access.data or access.status != "complete":
+            return self.async_abort(reason="blocked")
+        if user_input is not None:
+            field = user_input["field"]
+            try:
+                self.plan = Change(
+                    field, access.data[field], number(user_input["target"])
+                )
+            except (ValueError, KeyError):
+                errors["target"] = "invalid_target"
+            else:
+                self.expires = monotonic() + 120
+                return await self.async_step_confirm_change()
+        names = self.labels()
+        return self.async_show_form(
+            step_id="adjust",
+            data_schema=vol.Schema(
+                {
+                    vol.Required("field"): vol.In(
+                        {
+                            k: f"{names[k]} ({access.data[k]:g} {self.unit(k)})"
+                            for k in CHANGE_LIMITS
+                        }
+                    ),
+                    vol.Required("target"): str,
+                }
+            ),
+            errors=errors,
+        )
+
+    def labels(self):
+        return dict(
+            zip(
+                CHANGE_LIMITS,
+                [
+                    "Fußpunkt",
+                    "Steilheit",
+                    "Heizgrenze Heizbetrieb",
+                    "Heizgrenze Absenken",
+                    "Vorhaltezeit",
+                ]
+                if self.hass.config.language.startswith("de")
+                else ["Base", "Slope", "Heating limit", "Reduced limit", "Preheat"],
+                strict=True,
+            )
+        )
+
+    def unit(self, key):
+        return next(v[3] for v in installer.FIELDS if v[0] == key)
+
+    async def async_step_confirm_change(self, user_input=None):
+        plan = self.plan
+        if user_input is not None:
+            if user_input.get("confirm") is not True or monotonic() > self.expires:
+                return self.async_abort(reason="cancelled")
+            self.expires = 0
+            access = self.config_entry.runtime_data.access
+            self.write_task = self.hass.async_create_task(access.apply_change(plan))
+            return await self.async_step_writing()
+        return self.async_show_form(
+            step_id="confirm_change",
+            description_placeholders={
+                "field": self.labels()[plan.field],
+                "old": f"{plan.old:g}",
+                "target": f"{plan.target:g}",
+                "unit": self.unit(plan.field),
+            },
+            data_schema=vol.Schema({vol.Required("confirm", default=False): bool}),
+        )
+
+    async def async_step_writing(self, user_input=None):
+        if not self.write_task.done():
+            return self.async_show_progress(
+                step_id="writing",
+                progress_action="writing",
+                progress_task=self.write_task,
+            )
+        return self.async_show_progress_done(next_step_id="change_result")
+
+    async def async_step_change_result(self, user_input=None):
+        return self.async_abort(reason=self.write_task.result())
