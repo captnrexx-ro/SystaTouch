@@ -1,5 +1,10 @@
 # Änderungen
 
+## 0.9.2
+
+- Bei unbekannter Reglersoftware erscheint vor Heizkreisänderungen ein Hinweis. Fachhandwerkerzugang, Einzelbestätigung und Rücklesung bleiben für alle Versionen gleich.
+- Die Dokumentation unterscheidet eigene Gerätetests und Bestätigungen aus der Community.
+
 ## 0.9.1
 
 - Heizkreiseditor des Compact C V2.20 erkennt Teilansichten nach dem Öffnen eines geprüften Felds. Die Vorhaltezeit lässt sich in Schritten von zwei Minuten ändern.

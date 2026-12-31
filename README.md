@@ -6,7 +6,7 @@
 
 SystaTouch liest den Paradigma Compact C über das lokale Netzwerk aus. Die Integration bringt ein virtuelles Display, einen Menübaum und ein Beispieldashboard mit. Ein zusätzlicher Server oder ein Cloud-Konto ist dafür nicht erforderlich.
 
-**0.9.1** wurde mit dem Compact C V2.20 und deutscher Display-Sprache erprobt. Die deutsche Sprache am Regler ist erforderlich, weil die Integration die Seitentitel prüft. Die isolierten Integrationstests liefen mit Home Assistant Core 2026.12.4. Andere Regler, Displaysprachen, Solar- und Pelletanlagen sind noch nicht bestätigt.
+**0.9.2** warnt vor Heizkreisänderungen bei unbestätigter Reglersoftware. Änderungen bleiben mit Fachhandwerkerfreigabe und Einzelbestätigung möglich. [Reglerversion bestätigen](https://github.com/captnrexx-ro/SystaTouch/issues/new?template=reglerversion.md). Die deutsche Sprache am Regler ist erforderlich, weil die Integration die Seitentitel prüft. Die isolierten Integrationstests liefen mit Home Assistant Core 2026.12.4. Andere Regler, Displaysprachen, Solar- und Pelletanlagen sind noch nicht bestätigt.
 
 ## Was lässt sich ablesen?
 

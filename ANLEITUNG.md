@@ -86,6 +86,17 @@ Die Ansichten in `dashboard.yaml` sind eine Vorlage. Ohne Freischaltung kann die
 
 ## Einmalige Änderung am Heizkreis ab 0.6.0
 
+**Versionshinweis ab 0.9.2**
+
+Mit freigeschaltetem Fachhandwerkerzugang kannst du auf jedem Softwarestand eine einzelne Änderung bestätigen. Bei einer unbestätigten oder fehlenden Version erscheint eine Warnung bei der Auswahl und vor dem Speichern. Dasselbe gilt, wenn nach einem Neustart nur ein gespeicherter Versionswert vorliegt oder die letzte Abfrage fehlgeschlagen ist. Tasten und Schrittweiten können abweichen. Den Ausgangswert notieren und das Ergebnis am Gerät prüfen.
+
+| Quelle | Bestätigte Softwarestände |
+|---|---|
+| Eigener Gerätetest | `V2.20 25.01.22` |
+| Rückmeldungen von Nutzern | Bisher keine |
+
+Wenn das Ändern der Heizkreiseinstellungen bei dir funktioniert, genügt eine [kurze Rückmeldung](https://github.com/captnrexx-ro/SystaTouch/issues/new?template=reglerversion.md) mit der vollständigen Anzeige des Sensors **Software** einschließlich Datum und „Läuft“. Ein Testprotokoll ist dafür nicht nötig. Bestätigte Versionen übernehmen wir in die nächste Ausgabe. Bitte keinen Fachhandwerkercode veröffentlichen.
+
 **Praxistest für 0.9.1 am 31.12.2026** · Paradigma Compact C, Software V2.20 vom 25.01.2022, deutsche Anzeige, außentemperaturgeführter Heizkreis. Der Test lief über den S-Touch-Treiber auf einem lokalen Rechner. Die Bedienung über den Home-Assistant-Optionsdialog war kein Teil dieses Gerätetests.
 
 | Feld | Regler | Schritt | Vorher | Nach Änderung ausgelesen | Nach Rückstellung ausgelesen |

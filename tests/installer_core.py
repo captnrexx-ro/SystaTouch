@@ -188,13 +188,19 @@ async def run(folder):
 
                 await access.async_refresh()
 
-                async def edit(confirm, expired=False):
+                current = entry.runtime_data.data
+                tested = "V2.20 25.01.22"
+
+                async def edit(confirm, expired=False, *, warn=True, changed=False):
                     f = await options.async_init(entry.entry_id)
                     fid = f["flow_id"]
                     form = await options.async_configure(
                         fid, {"installer_enabled": True, "adjust": True}
                     )
                     assert form["step_id"] == "adjust", form
+                    assert (
+                        bool(form["description_placeholders"]["version_notice"]) == warn
+                    )
                     form = await options.async_configure(
                         fid, {"field": "slope", "target": "2.2"}
                     )
@@ -203,6 +209,14 @@ async def run(folder):
                         fid, {"field": "slope", "target": "1,4"}
                     )
                     assert form["step_id"] == "confirm_change"
+                    assert (
+                        bool(form["description_placeholders"]["version_notice"]) == warn
+                    )
+                    if changed:
+                        entry.runtime_data.data = dict(current, software="V2.21")
+                        form = await options.async_configure(fid, {"confirm": True})
+                        assert form["step_id"] == "confirm_change"
+                        assert form["description_placeholders"]["version_notice"]
                     if expired:
                         with patch(
                             "custom_components.systatouch.config_flow.monotonic",
@@ -233,7 +247,21 @@ async def run(folder):
                     return values.copy() if reader.await_count == 1 else revised.copy()
 
                 with patch.object(installer, "read", side_effect=act) as reader:
-                    assert await edit(False) == "cancelled"
+                    for software, restored in [
+                        (None, []),
+                        ("V2.21", []),
+                        ("V2.20", []),
+                        ("V2.20 26.01.22", []),
+                        (tested, ["software"]),
+                    ]:
+                        entry.runtime_data.data = dict(
+                            current, software=software, restored=restored
+                        )
+                        assert await edit(False) == "cancelled"
+                    entry.runtime_data.data = dict(current, software=tested)
+                    assert await edit(False, warn=False) == "cancelled"
+                    assert await edit(False, warn=False, changed=True) == "cancelled"
+                    entry.runtime_data.data = dict(current, software="V2.21")
                     assert await edit(True, expired=True) == "cancelled"
                     async with access.lock:
                         assert (
@@ -243,6 +271,9 @@ async def run(folder):
                     reader.assert_not_awaited()
                     assert await edit(True) == "verified"
                     assert reader.await_count == 3
+                    print(
+                        "OK confirmed software, advisory warning and permitted edit on untested firmware"
+                    )
                     assert [
                         bool(x.kwargs.get("change")) for x in reader.await_args_list
                     ] == [False, True, False]

@@ -16,6 +16,11 @@ from . import DEFAULTS, DOMAIN, LIMITS, installer, protocol
 from .curve import LIMITS as CHANGE_LIMITS
 from .curve import Change, number
 
+# Keep local tests distinct from user reports. Both suppress the advisory.
+DEVICE_TESTED = frozenset({"V2.20 25.01.22"})
+COMMUNITY_CONFIRMED = frozenset()
+CONFIRMED_SOFTWARE = DEVICE_TESTED | COMMUNITY_CONFIRMED
+
 
 class SystaTouchFlow(config_entries.ConfigFlow, domain=DOMAIN):
     VERSION = 1
@@ -153,6 +158,30 @@ class SystaOptionsFlow(config_entries.OptionsFlowWithReload):
         self.code = None
         return self.async_create_entry(title="", data=self.pending_options)
 
+    def version_notice(self):
+        """Use the latest system reading without opening another display session."""
+        coordinator = self.config_entry.runtime_data
+        data = coordinator.data or {}
+        version = data.get("software")
+        if (
+            coordinator.last_update_success
+            and "software" not in data.get("restored", ())
+            and isinstance(version, str)
+            and version in CONFIRMED_SOFTWARE
+        ):
+            return ""
+        if self.hass.config.language.startswith("de"):
+            return (
+                "**Warnung: Reglerversion nicht bestätigt.** Tasten und Schrittweiten "
+                "können abweichen. Ausgangswert notieren und das Ergebnis direkt "
+                "am Regler prüfen.\n\n"
+            )
+        return (
+            "**Warning: Unverified controller software.** Buttons and step sizes "
+            "may differ. Record the original value and check the result on the "
+            "controller.\n\n"
+        )
+
     async def async_step_adjust(self, user_input=None):
         errors = {}
         access = self.config_entry.runtime_data.access
@@ -172,6 +201,7 @@ class SystaOptionsFlow(config_entries.OptionsFlowWithReload):
         names = self.labels()
         return self.async_show_form(
             step_id="adjust",
+            description_placeholders={"version_notice": self.version_notice()},
             data_schema=vol.Schema(
                 {
                     vol.Required("field"): vol.In(
@@ -211,13 +241,19 @@ class SystaOptionsFlow(config_entries.OptionsFlowWithReload):
         if user_input is not None:
             if user_input.get("confirm") is not True or monotonic() > self.expires:
                 return self.async_abort(reason="cancelled")
+            # A previously confirmed build can become unknown while the form is open.
+            if not self.notice_shown and self.version_notice():
+                return await self.async_step_confirm_change()
             self.expires = 0
             access = self.config_entry.runtime_data.access
             self.write_task = self.hass.async_create_task(access.apply_change(plan))
             return await self.async_step_writing()
+        notice = self.version_notice()
+        self.notice_shown = bool(notice)
         return self.async_show_form(
             step_id="confirm_change",
             description_placeholders={
+                "version_notice": notice,
                 "field": self.labels()[plan.field],
                 "old": f"{plan.old:g}",
                 "target": f"{plan.target:g}",

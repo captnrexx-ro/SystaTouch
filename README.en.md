@@ -22,7 +22,7 @@ SystaTouch reads a Paradigma Compact C heating controller directly over the loca
 
 ## Installer access and privacy
 
-The optional installer mode reads eleven additional settings. Individual heating curve adjustments require explicit confirmation and are experimental. See the [Compact C V2.20 test results](ANLEITUNG.md#einmalige-änderung-am-heizkreis-ab-060) for the observed step sizes and restored values. Check each change on the controller. Home Assistant stores the installer code locally in plain text and may include it in backups. Review diagnostic data before sharing it. Never post credentials or complete backups.
+The optional installer mode reads eleven additional settings. Heating adjustments remain experimental and require installer access and explicit confirmation on every version. SystaTouch warns when the software version is unverified. To [confirm a version](https://github.com/captnrexx-ro/SystaTouch/issues/new?template=reglerversion.md), send the full software string with the date and a short “heating adjustments work”. See the [Compact C V2.20 test results](ANLEITUNG.md#einmalige-änderung-am-heizkreis-ab-060) for the observed step sizes and restored values. Check each change on the controller. Home Assistant stores the installer code locally in plain text and may include it in backups. Review diagnostic data before sharing it. Never post credentials or complete backups.
 
 [German user guide](ANLEITUNG.md) · [Diagnostics](DIAGNOSE.md) · [License](LICENSE)
 

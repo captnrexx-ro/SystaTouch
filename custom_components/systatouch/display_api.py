@@ -15,7 +15,7 @@ from .display import Live
 from .explore import Explorer
 from .week import PLANS, Week
 
-URL = "/systatouch-static/display-091.js"
+URL = "/systatouch-static/display-092.js"
 
 
 async def register(hass):
