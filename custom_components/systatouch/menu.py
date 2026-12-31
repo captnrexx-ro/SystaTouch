@@ -1,7 +1,7 @@
 """Per-entry display history. Never store received text or live readings."""
 
-from .display import BRANCHES, TITLES, MENU
-from .explore import commands, ROWS
+from .display import BRANCHES, MENU, TITLES
+from .explore import ROWS, commands
 
 GROUPS = [[[i, TITLES[i]] for i in branch] for branch in BRANCHES]
 MAX_UNKNOWN = 12

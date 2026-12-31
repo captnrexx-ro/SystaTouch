@@ -4,7 +4,7 @@ from time import monotonic
 
 from . import protocol
 from .display import Live, diagnostic
-from .pages import ROUTE, BOUNDS
+from .pages import BOUNDS, ROUTE
 
 # Label and rectangle are both required. Additional tiles stay visible but inert.
 TILES = {
@@ -102,11 +102,15 @@ def commands(path, labels, buttons):
             return out
         parent = path[:1] if branch == "System" else path[:2]
         add(1, "Zurück", parent)
-        if path[len(parent)] in ROWS[branch] and len(path) < 16:
-            if not any(k in buttons for k in (6, 7, 23, 24)) or any(
-                p.matches(labels) for p in (ROUTE[42],)
-            ):
-                add(5, "Weiter", path + ("Weiter",))
+        if (
+            path[len(parent)] in ROWS[branch]
+            and len(path) < 16
+            and (
+                not any(k in buttons for k in (6, 7, 23, 24))
+                or ROUTE[42].matches(labels)
+            )
+        ):
+            add(5, "Weiter", path + ("Weiter",))
     return out
 
 
@@ -161,7 +165,7 @@ class Explorer(Live):
             key, expected = self.pending
             self.pending = None
             if commands(self.path, self.labels, self.buttons).get(key) == expected:
-                name, touch, dest = expected
+                _name, touch, dest = expected
                 self.notice = ""
                 if touch[0] == 21 and key == 100 and 19 not in self.buttons:
                     touch = (22, 288, 223)

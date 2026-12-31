@@ -14,6 +14,9 @@ paths = [
     for name in (
         "LICENSE",
         "README.md",
+        "README.en.md",
+        "docs/display.png",
+        "docs/week.png",
         "dashboard.yaml",
         "ANLEITUNG.md",
         "DIAGNOSE.md",

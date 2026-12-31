@@ -2,8 +2,9 @@
 
 import json
 from unittest import TestCase
+
 from reader.display import Live
-from reader.menu import Menu, MAX_UNKNOWN, GROUPS
+from reader.menu import GROUPS, MAX_UNKNOWN, Menu
 from reader.pages import ROUTE
 
 

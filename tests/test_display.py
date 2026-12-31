@@ -1,8 +1,9 @@
 """Interactive display never accepts arbitrary touch coordinates."""
 
 from unittest import TestCase
+
 from reader import display, protocol
-from reader.pages import ROUTE, BOUNDS
+from reader.pages import BOUNDS, ROUTE
 
 
 class LiveTest(TestCase):

@@ -4,6 +4,7 @@ import asyncio
 import shutil
 import tempfile
 from datetime import UTC, datetime
+from itertools import pairwise
 from pathlib import Path
 from unittest.mock import patch
 
@@ -33,11 +34,18 @@ async def run(folder):
         }
         return {**vals, "last_read": datetime.now(UTC), "complete": True}
 
-    offsets = dict(boiler=0.12, heating=0.36, water=0.5, system=0.64, installation=0.8)
+    offsets = {
+        "boiler": 0.12,
+        "heating": 0.36,
+        "water": 0.5,
+        "system": 0.64,
+        "installation": 0.8,
+    }
     try:
         with (
             patch.object(protocol, "identify", return_value="test-identity"),
             patch.object(startup, "OFFSETS", offsets),
+            patch.object(startup, "READ_WINDOW", 0.08),
             patch.object(startup.worker, "read_snapshot", side_effect=sample),
         ):
             flow = hass.config_entries.flow
@@ -54,6 +62,9 @@ async def run(folder):
             c.access.lock.release()
             await asyncio.wait_for(c.start_task, 4)
             assert c.startup["attempts"][0]["start_s"] > 0.2
+            # All slots expired while the display was occupied.
+            starts = [item["start_s"] for item in c.startup["attempts"]]
+            assert all(b - a >= 0.07 for a, b in pairwise(starts)), starts
             assert c.startup["attempts"][-1]["result"] == "disabled"
             assert seen == ["boiler", "heating", "water", "system"], seen
             assert c.data["scan"] == "complete" and not c.staging
@@ -63,6 +74,8 @@ async def run(folder):
             await asyncio.sleep(2.2)
             disk = await startup.cache(hass, entry).async_load()
             assert not startup.restore(disk, "another-device")
+            for invalid in ([], "bad", {"identity": entry.unique_id, "values": None}):
+                assert startup.restore(invalid, entry.unique_id) == {}
             restored = startup.restore(disk, entry.unique_id)
             assert restored["last_read"] == c.data["last_read"]
             assert startup.KEYS <= restored.keys()

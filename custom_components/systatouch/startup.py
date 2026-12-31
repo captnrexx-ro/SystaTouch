@@ -50,7 +50,11 @@ def remember(c, values):
 
 def restore(data, identity):
     values = {}
-    if data and data.get("identity") == identity:
+    if (
+        isinstance(data, dict)
+        and data.get("identity") == identity
+        and isinstance(data.get("values"), dict)
+    ):
         for k, v in data.get("values", {}).items():
             if k in KEYS and isinstance(v, (str, float, int)):
                 values[k] = v
@@ -161,7 +165,9 @@ async def run(hass, entry, options, origin, resume):
     finished = set()
     while todo:
         due, number, name = heapq.heappop(todo)
-        await asyncio.sleep(max(0, origin + due - monotonic()))
+        # A long display session may leave several overdue slots.
+        earliest = max(origin + due, c.next_read_after)
+        await asyncio.sleep(max(0, earliest - monotonic()))
         if c.stopping:
             return
         while c.access.lock.locked() or (c.viewer and not c.viewer.closed):
@@ -182,12 +188,14 @@ async def run(hass, entry, options, origin, resume):
             if not a.enabled or not a.config.get("password") or a.config.get("paused"):
                 item["result"] = "disabled" if not a.enabled else "paused"
             elif a.update_interval is None:
+                c.next_read_after = start + READ_WINDOW
                 await a.async_request_refresh()
                 item["result"] = a.status
             else:
                 item["result"] = "not_due"
             item["seconds"] = round(monotonic() - start, 2)
             continue
+        c.next_read_after = start + READ_WINDOW
         retry = True
         result = {}
         try:

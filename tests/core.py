@@ -82,8 +82,9 @@ async def run(folder):
             entry = r["result"]
             assert entry.state.value == "loaded", entry.state
             if sys.argv[1:2] != ["--live"]:
-                from custom_components.systatouch.display_api import Viewer
                 from unittest.mock import Mock
+
+                from custom_components.systatouch.display_api import Viewer
 
                 async def chart(host, expected, screen):
                     assert entry.runtime_data.access.lock.locked()
@@ -379,8 +380,9 @@ async def run(folder):
                         await asyncio.gather(refresh, other, return_exceptions=True)
                         assert read.call_count == 1
                         print("OK concurrent refresh and unload during active read")
-                from custom_components.systatouch import startup
                 from datetime import UTC, datetime
+
+                from custom_components.systatouch import startup
 
                 async def stages(fail):
                     seen = []
@@ -404,13 +406,13 @@ async def run(folder):
                         patch.object(
                             startup,
                             "OFFSETS",
-                            dict(
-                                boiler=0.25,
-                                heating=0.35,
-                                water=0.45,
-                                system=0.55,
-                                installation=0.65,
-                            ),
+                            {
+                                "boiler": 0.25,
+                                "heating": 0.35,
+                                "water": 0.45,
+                                "system": 0.55,
+                                "installation": 0.65,
+                            },
                         ),
                         patch.object(startup, "RETRY", (0.1, 0.2)),
                         patch.object(startup, "READ_WINDOW", 0.04),

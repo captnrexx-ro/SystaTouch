@@ -1,10 +1,11 @@
 """Exploration tests without controller traffic."""
 
-from unittest import TestCase
 import json
-from reader.explore import Explorer, commands, shape, NO
+from unittest import TestCase
+
+from reader.explore import NO, Explorer, commands, shape
 from reader.menu import Menu
-from reader.pages import ROUTE, BOUNDS
+from reader.pages import BOUNDS, ROUTE
 
 
 class TestExplore(TestCase):

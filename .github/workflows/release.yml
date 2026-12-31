@@ -1,0 +1,35 @@
+name: Publish stable release
+on:
+  push:
+    tags: ['v0.9.0']
+permissions:
+  contents: read
+jobs:
+  publish:
+    if: github.repository == 'captnrexx-ro/SystaTouch'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+      actions: read
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.14'
+      - name: Verify the tested main commit and build the installation archive
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -eu
+          test "v$(jq -r .version custom_components/systatouch/manifest.json)" = "$GITHUB_REF_NAME"
+          gh api "repos/$GITHUB_REPOSITORY/actions/workflows/checks.yml/runs?branch=main&event=push&head_sha=$GITHUB_SHA" |
+            jq -e --arg sha "$GITHUB_SHA" 'any(.workflow_runs[]; .head_sha == $sha and .conclusion == "success")'
+          python package.py
+      - name: Publish 0.9.0
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release create "$GITHUB_REF_NAME" dist/SystaTouch-0.9.0.zip --verify-tag \
+            --title "SystaTouch 0.9.0" --notes-file docs/release-0.9.0.md

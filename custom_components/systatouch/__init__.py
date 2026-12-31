@@ -52,6 +52,7 @@ class SystaCoordinator(DataUpdateCoordinator[dict]):
         self.viewer = None
         self.startup = {}
         self.staging = False
+        self.next_read_after = 0.0
         self.start_task = None
 
     async def async_shutdown(self):
@@ -296,7 +297,9 @@ async def async_setup_entry(hass: HomeAssistant, entry: SystaEntry) -> bool:
             next_full = origin + startup.OFFSETS["boiler"] + full_period
             c.staging = False
             c.update_interval = timedelta(
-                seconds=max(1, min(next_tick, next_full) - monotonic())
+                seconds=max(
+                    1, max(c.next_read_after, min(next_tick, next_full)) - monotonic()
+                )
             )
             c.startup["next_boiler_s"] = round(next_tick - origin)
             c.startup["next_full_s"] = round(next_full - origin)

@@ -2,9 +2,11 @@
 
 [![Tests](https://github.com/captnrexx-ro/SystaTouch/actions/workflows/checks.yml/badge.svg)](https://github.com/captnrexx-ro/SystaTouch/actions/workflows/checks.yml)
 
+[English instructions](README.en.md)
+
 SystaTouch liest den Paradigma Compact C über das lokale Netzwerk aus. Die Integration bringt ein virtuelles Display, einen Menübaum und ein Beispieldashboard mit. Ein zusätzlicher Server oder ein Cloud-Konto ist dafür nicht erforderlich.
 
-**Beta 0.9.0-beta.3** wurde mit dem Compact C V2.20 und deutscher Display-Sprache erprobt. Die isolierten Integrationstests liefen mit Home Assistant Core 2026.12.4. Andere Regler, Displaysprachen, Solar- und Pelletanlagen sind noch nicht bestätigt.
+**0.9.0** wurde mit dem Compact C V2.20 und deutscher Display-Sprache erprobt. Die deutsche Sprache am Regler ist erforderlich, weil die Integration die Seitentitel prüft. Die isolierten Integrationstests liefen mit Home Assistant Core 2026.12.4. Andere Regler, Displaysprachen, Solar- und Pelletanlagen sind noch nicht bestätigt.
 
 ## Was lässt sich ablesen?
 
@@ -15,9 +17,15 @@ SystaTouch liest den Paradigma Compact C über das lokale Netzwerk aus. Die Inte
 
 Die SD-Kartenanzeige gibt den Gerätestatus wieder. Sie liefert keine Dateien. Eine Abfrage belegt vorübergehend die S-Touch-Sitzung. Bei einem bereits belegten Display später erneut versuchen.
 
+## Vorschau mit Beispieldaten
+
+| Virtuelles Display | Wochenprogramme |
+| --- | --- |
+| ![Druck, Vorlauf und Rücklauf in der Kesselansicht](docs/display.png) | ![Beispiel für ein Heizzeitprogramm mit zwei Tagesgruppen](docs/week.png) |
+
 ## Installation
 
-**Über HACS nach Veröffentlichung** in HACS das Menü für benutzerdefinierte Repositories öffnen, `https://github.com/captnrexx-ro/SystaTouch` mit der Kategorie **Integration** hinzufügen und SystaTouch herunterladen. Für eine Vorabversion gegebenenfalls Beta-Versionen einblenden.
+**Über HACS** das Menü für benutzerdefinierte Repositories öffnen, `https://github.com/captnrexx-ro/SystaTouch` mit der Kategorie **Integration** hinzufügen und SystaTouch herunterladen. Für eine Vorabversion gegebenenfalls Beta-Versionen einblenden.
 
 **Manuell** das Installationspaket entpacken und den gesamten Ordner `custom_components/systatouch` nach `/config/custom_components/systatouch` kopieren. Die Datei `manifest.json` muss direkt darin liegen.
 
