@@ -7,6 +7,10 @@
     "recorder",
     "websocket_api"
   ],
+  "categories": [
+    "climate.thermostats_heating",
+    "climate.water_heaters"
+  ],
   "codeowners": [
     "@captnrexx-ro"
   ],
