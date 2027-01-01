@@ -13,6 +13,15 @@ SystaTouch reads a Paradigma Compact C heating controller directly over the loca
 - Browse the virtual display and read three heating schedules, hot water and circulation schedules on demand.
 - After startup, cached values carry the `systatouch_restored` attribute until each fresh reading arrives. An open display session can delay automatic reads.
 
+## Using SystaTouch alongside Modbus
+
+For frequent readings we recommend [nussfuellung’s Paradigma integration](https://github.com/nussfuellung/paradigma-homeassistant). It uses Modbus TCP and leaves the virtual display free. Its domestic hot water status is particularly useful. In our test, Modbus captured two tank heating cycles lasting 11 and 12 minutes and recorded the pump overrun after each cycle. Both cycles fell between full SystaTouch reads scheduled six hours apart.
+
+- **Modbus** for temperature trends, operating states and short events such as tank heating.
+- **SystaTouch** for the virtual display, on-demand schedules and long-term monitoring of boiler pressure and heating curve settings. Installer mode also supports selected heating circuit changes after confirmation. Read the [German instructions](ANLEITUNG.md) first.
+
+On our test system, Paradigma 2.6.4 provided 24 entities and SystaTouch 0.9.2 provided 46 in installer mode. These counts include controls and vary by system and configuration. For overlapping measurements, choose one source per metric for long-term statistics.
+
 ## Installation
 
 1. Back up your configuration. In HACS, search for **SystaTouch** and download the integration. If it is not yet listed, add `https://github.com/captnrexx-ro/SystaTouch` as a custom repository of type **Integration**, then download SystaTouch. For a manual installation, extract the release ZIP and copy `custom_components/systatouch` to `/config/custom_components/systatouch`.

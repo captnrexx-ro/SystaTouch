@@ -17,6 +17,15 @@ SystaTouch liest den Paradigma Compact C über das lokale Netzwerk aus. Die Inte
 
 Die SD-Kartenanzeige gibt den Gerätestatus wieder. Sie liefert keine Dateien. Eine Abfrage belegt vorübergehend die S-Touch-Sitzung. Bei einem bereits belegten Display später erneut versuchen.
 
+## SystaTouch und Modbus gemeinsam nutzen
+
+Für häufige Messungen empfehlen wir die [Paradigma-Integration von nussfuellung](https://github.com/nussfuellung/paradigma-homeassistant). Sie liest per Modbus TCP, ohne das virtuelle Display zu belegen. Besonders hilfreich ist der Warmwasserstatus. In unserem Test erfasste Modbus zwei Speicherladungen von elf und zwölf Minuten samt Pumpennachlauf. Beide lagen zwischen zwei SystaTouch-Vollabfragen im Abstand von sechs Stunden.
+
+- **Modbus** für Temperaturverläufe, Betriebszustände und kurze Vorgänge wie die Speicherladung.
+- **SystaTouch** für das virtuelle Display, Zeitprogramme auf Abruf und die langfristige Beobachtung von Kesseldruck und Heizkurve. Im Fachhandwerker-Modus lassen sich ausgewählte Heizkreisparameter nach Bestätigung ändern. Bitte vorher die [Anleitung](ANLEITUNG.md) lesen.
+
+Auf unserer Testanlage stellte Paradigma 2.6.4 insgesamt 24 Entitäten bereit, SystaTouch 0.9.2 im Fachhandwerker-Modus 46. Dazu zählen auch Bedienelemente. Der Umfang hängt von Anlage und Konfiguration ab. Für überlappende Messwerte empfehlen wir, in der Langzeitstatistik eine Quelle pro Messgröße zu verwenden.
+
 ## Vorschau mit Beispieldaten
 
 | Virtuelles Display | Wochenprogramme |
