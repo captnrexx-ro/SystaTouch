@@ -6,6 +6,24 @@ SystaTouch reads a Paradigma Compact C heating controller directly over the loca
 
 **Compatibility.** Tested with Compact C 2.20 using German display labels. Home Assistant can use English. The controller must display German text because the reader checks page labels before navigating. Other firmware, solar and pellet systems have not been verified.
 
+## 🚀 Coming soon
+
+We're testing these features on a Paradigma Compact C in daily use. The current stable release is **0.10.0**.
+
+### 0.11.0 – Fault monitoring and notifications
+
+- SystaTouch automatically detects sensor and boiler faults. A change in a Modbus fault code can also trigger a targeted check.
+- Home Assistant can send optional notifications. For known Modula NT faults, messages include a description and troubleshooting guidance in German.
+- Extended diagnostics show the heating circuit status and the heating circuit pump command (PHK) as a percentage.
+
+### 0.12.0 – Maintenance and reports
+
+- Save settings automatically or on demand and compare two snapshots taken before and after a service visit.
+- Print a system overview, a maintenance worksheet or a change report for your technician, or save them as PDFs. Reports are in German.
+- Review operating hours and boiler starts over the selected period and export the data as JSON or CSV.
+
+**Using solar thermal collectors, a pellet boiler or a different controller configuration?** Help us support more systems. [Tell us about a menu page](https://github.com/captnrexx-ro/SystaTouch/issues/new?template=menue.md) and include your controller model, software version and the values you'd like to read. Please leave out personal details and access codes.
+
 ## Features
 
 - Monitor boiler pressure, flow and return temperatures, operating hours and starts.

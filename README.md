@@ -10,6 +10,24 @@ SystaTouch liest den Paradigma Compact C über das lokale Netzwerk aus. Die Inte
 
 **0.9.2** warnt vor Heizkreisänderungen bei unbestätigter Reglersoftware. Änderungen bleiben mit Fachhandwerkerfreigabe und Einzelbestätigung möglich. [Reglerversion bestätigen](https://github.com/captnrexx-ro/SystaTouch/issues/new?template=reglerversion.md). Die deutsche Sprache am Regler ist erforderlich, weil die Integration die Seitentitel prüft. Die isolierten Integrationstests liefen mit Home Assistant Core 2026.12.4. Andere Regler, Displaysprachen, Solar- und Pelletanlagen sind noch nicht bestätigt.
 
+## 🚀 Demnächst
+
+Wir testen die folgenden Funktionen bereits im Alltag an einem Paradigma Compact C. Die aktuelle stabile Version ist **0.10.0**.
+
+### 0.11.0 – Störungen erkennen und melden
+
+- SystaTouch erkennt Fühler- und Kesselstörungen automatisch. Ein geänderter Modbus-Störcode kann zusätzlich eine gezielte Abfrage auslösen.
+- Home Assistant kann auf Wunsch eine Benachrichtigung senden. Für bekannte Fehler der Modula NT gibt es eine Beschreibung und Hinweise zur Fehlersuche.
+- Die erweiterte Diagnose zeigt den Heizkreisstatus und die Ansteuerung der Heizkreispumpe (PHK) in Prozent.
+
+### 0.12.0 – Wartung und Protokolle
+
+- Einstellungen automatisch oder auf Knopfdruck sichern und zwei Stände vor und nach einer Wartung vergleichen.
+- Anlagen-, Wartungs- und Änderungsprotokolle für den Fachbetrieb drucken oder als PDF speichern.
+- Betriebsstunden und Kesselstarts über den gewählten Zeitraum auswerten und die Daten als JSON oder CSV exportieren.
+
+**Solarthermie, Pelletkessel oder eine andere Reglerkonfiguration im Einsatz?** Hilf uns, weitere Anlagen zu unterstützen. [Melde uns eine Menüseite](https://github.com/captnrexx-ro/SystaTouch/issues/new?template=menue.md) mit Reglermodell, Softwareversion und den Werten, die du auslesen möchtest. Bitte lass persönliche Daten und Zugangscodes weg.
+
 ## Was lässt sich ablesen?
 
 - Kesseldruck, Vorlauf, Rücklauf, Betriebsstunden und Starts
