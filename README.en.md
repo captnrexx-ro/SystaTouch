@@ -9,6 +9,7 @@ SystaTouch reads a Paradigma Compact C heating controller directly over the loca
 ## Features
 
 - Monitor boiler pressure, flow and return temperatures, operating hours and starts.
+- In installer mode, request a boiler diagnostic sample with pump or valve overrun, minimum runtime, model and timestamped demand. The session holds the master role until you end it or leave it idle for 60 minutes. Each sample releases the display and requires fresh authentication using the stored code. This is a snapshot of controller demand. It cannot establish actual burner runtime.
 - Read the heating circuit, outdoor temperature, hot water, circulation and system status.
 - Browse the virtual display and read three heating schedules, hot water and circulation schedules on demand.
 - After startup, cached values carry the `systatouch_restored` attribute until each fresh reading arrives. An open display session can delay automatic reads.
@@ -20,7 +21,7 @@ For frequent readings we recommend [nussfuellung’s Paradigma integration](http
 - **Modbus** for temperature trends, operating states and short events such as tank heating.
 - **SystaTouch** for the virtual display, on-demand schedules and long-term monitoring of boiler pressure and heating curve settings. Installer mode also supports selected heating circuit changes after confirmation. Read the [German instructions](ANLEITUNG.md) first.
 
-On our test system, Paradigma 2.6.4 provided 24 entities and SystaTouch 0.9.2 provided 46 in installer mode. These counts include controls and vary by system and configuration. For overlapping measurements, choose one source per metric for long-term statistics.
+On our test system, Paradigma 2.6.4 provided 24 entities. In installer mode, SystaTouch provided 46 entities in 0.9.2 and 52 in 0.10.0. These counts include controls and vary by system and configuration. For overlapping measurements, choose one source per metric for long-term statistics.
 
 ## Installation
 

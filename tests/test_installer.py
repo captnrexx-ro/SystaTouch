@@ -1,7 +1,9 @@
 """Protected read tests without a live device or stored credentials."""
 
 import asyncio
+import json
 import unittest
+from pathlib import Path
 from unittest.mock import AsyncMock, patch
 
 from reader import installer as i
@@ -9,9 +11,24 @@ from reader import protocol as p
 
 
 class RouteTests(unittest.IsolatedAsyncioTestCase):
-    async def simulate(self, initial, code="0004"):
+    async def simulate(
+        self,
+        initial,
+        code="0004",
+        boiler=False,
+        demand="Ein Heizung",
+        hold=False,
+        resume=False,
+    ):
         marker = AsyncMock()
-        screen = i.InstallerScreen(code, mark=marker)
+        screen = i.InstallerScreen(
+            code, mark=marker, boiler=boiler, hold=hold, resume=resume
+        )
+        pages = (
+            iter(json.loads(Path(__file__).with_name("boiler_pages.json").read_text()))
+            if boiler
+            else None
+        )
         screen.stage = "menu"
         screen.deadline = 300
         role = initial
@@ -36,7 +53,23 @@ class RouteTests(unittest.IsolatedAsyncioTestCase):
                 screen.buttons[19] = (102, 210, 143, 237)
             if move.auth:
                 screen.buttons[4] = (102, 210, 143, 237)
-            key, _, _ = screen._navigate(t)
+            if move.labels is i.BOILER_MENU:
+                screen.buttons = {k: i.BUTTONS[k] for k in (21, 22, 1)}
+                if move.key == 22:
+                    screen.buttons[19] = (102, 210, 143, 237)
+                    if move.y == 87:
+                        screen.buttons[20] = (170, 210, 211, 237)
+            if move.field in i.BOILER_FIELDS:
+                page = next(pages)
+                screen.labels = {(x, y): v for x, y, v in page["labels"]}
+                if move.field[0] == "boiler_demand":
+                    screen.labels[300, 134] = demand
+                screen.buttons = {int(k): tuple(v) for k, v in page["buttons"].items()}
+            key, x, y = screen._navigate(t)
+            if move.labels is i.BOILER_MENU and key == 21:
+                self.assertEqual((x, y), (155, move.y - 4))
+            if move.labels is i.BOILER_MENU and key == 22:
+                self.assertEqual((x, y), (288, 223))
             await screen.before_send()
             if screen.reading:
                 break
@@ -51,11 +84,87 @@ class RouteTests(unittest.IsolatedAsyncioTestCase):
                 self.assertIn(key, (1, 5))
             keys.append(key)
         self.assertTrue(screen.reading)
-        self.assertEqual(role, initial if code else i.ROOM)
+        self.assertEqual(role, i.MASTER if hold else initial if code else i.ROOM)
         self.assertEqual(
             marker.await_count, int(code is not None and initial == i.ROOM)
         )
         return screen, keys
+
+    async def test_held_role(self):
+        _, keys = await self.simulate(i.ROOM, boiler=True, hold=True)
+        self.assertEqual(keys.count(23), 1)
+        _, keys = await self.simulate(i.MASTER, boiler=True, hold=True, resume=True)
+        self.assertNotIn(23, keys)
+        self.assertEqual(keys.count(3), 4)
+        with self.assertRaises(i.IncompleteData):
+            await self.simulate(i.ROOM, boiler=True, hold=True, resume=True)
+
+    async def test_boiler_roundtrip(self):
+        for role in (i.ROOM, i.MASTER):
+            for demand in ("Ein Heizung", "Ein Warmwasser", "Aus"):
+                screen, keys = await self.simulate(role, boiler=True, demand=demand)
+                self.assertEqual(set(screen.data), set(i.HEATING_KEYS + i.BOILER_KEYS))
+                self.assertEqual(
+                    [screen.data[k] for k in i.BOILER_KEYS],
+                    [1, 5, "Gasbrennwert Modula NT/III", demand],
+                )
+                self.assertEqual(
+                    keys[keys.index(37) :][:11], [37, 17, 21, 22, 5, 5, 1, 21, 22, 1, 1]
+                )
+                self.assertEqual(keys.count(23), 2 if role == i.ROOM else 0)
+                self.assertNotIn(32, keys)
+                self.assertIsNotNone(screen.sampled_at)
+
+    async def test_boiler_publishes_only_diagnostic_fields(self):
+        async def sample(host, identity, screen):
+            self.assertTrue(screen.boiler)
+            recorded, _ = await self.simulate(i.ROOM, boiler=True)
+            screen.sampled_at = recorded.sampled_at
+            return recorded.data
+
+        with patch.object(p, "_session", side_effect=sample):
+            result = await i.read("test", "identity", "0004", AsyncMock(), boiler=True)
+        self.assertEqual(set(result), set(i.BOILER_KEYS) | {"sampled_at"})
+        self.assertEqual(result["boiler_demand"], "Ein Heizung")
+
+    def test_boiler_rejects_unconfirmed_pages(self):
+        s = i.InstallerScreen("0001", boiler=True)
+        s.stage = "menu"
+        s.deadline = 10
+        moves = list(i.boiler_route())
+        for index, value in [
+            (4, "0 min"),
+            (5, "61 min"),
+            (6, "Fremdgerät"),
+            (9, "Ein"),
+        ]:
+            s.move = moves[index]
+            s.labels = s.move.labels.copy()
+            s.labels[300, 133 if index < 6 else 134] = value
+            s.buttons = {k: i.BUTTONS[k] for k in (1, 5)}
+            self.assertEqual(s._navigate(1), p._NO_TOUCH)
+        s.move = moves[3]
+        s.labels = s.move.labels.copy()
+        s.buttons = {k: i.BUTTONS[k] for k in (1, 21, 22)}
+        s.buttons[19] = (102, 210, 143, 237)
+        self.assertEqual(s._navigate(1), p._NO_TOUCH)
+        with self.assertRaises(ValueError):
+            i.InstallerScreen(boiler=True)
+
+    async def test_boiler_timeout_restores(self):
+        async def fail(host, identity, screen):
+            if screen.boiler:
+                await screen.mark()
+                raise p.NavigationTimeout("missing page")
+            self.assertTrue(screen.restore_only)
+
+        journal = AsyncMock()
+        with (
+            patch.object(p, "_session", side_effect=fail),
+            self.assertRaises(p.NavigationTimeout),
+        ):
+            await i.read("test", "identity", "0001", journal, boiler=True)
+        self.assertEqual([c.args[0] for c in journal.await_args_list], [True, False])
 
     async def test_roundtrip(self):
         for initial in (i.ROOM, i.MASTER):

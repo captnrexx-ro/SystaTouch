@@ -3,10 +3,11 @@
 import asyncio
 import re
 from dataclasses import dataclass, replace
+from datetime import UTC, datetime
 
 from . import protocol as p
 from .curve import Change
-from .pages import BOUNDS, main, menu
+from .pages import BOUNDS, ROUTE, main, menu
 
 ROOM = "Heizkreis"
 MASTER = "Hauptbedienteil"
@@ -29,7 +30,21 @@ WATER_FIELDS = (
 )
 HEATING_KEYS = tuple(row[0] for row in FIELDS)
 KEYS = HEATING_KEYS + tuple(row[0] for row in WATER_FIELDS)
+BOILER_FIELDS = (
+    ("boiler_overrun", "Nachlaufzeit Kessel-", "pumpe / Umschaltventil", "min"),
+    ("boiler_min_runtime", "Minimale Laufzeit", "Kessel", "min"),
+    ("boiler_type", "Kesseltyp", "", ""),
+    ("boiler_demand", "Status Kessel", "", ""),
+)
+BOILER_KEYS = tuple(row[0] for row in BOILER_FIELDS)
+BOILER_MENU = {
+    (15, 28): "Kessel",
+    (46, 53): "Zähler",
+    (46, 87): "Anlagendaten",
+    (46, 121): "Kontrolle",
+}
 BUTTONS = BOUNDS | {
+    37: (86, 137, 156, 207),
     23: (268, 210, 309, 237),
     25: (268, 210, 309, 237),
     26: (10, 210, 51, 237),
@@ -134,6 +149,22 @@ def water_route(original):
     yield Move(overview, 9 if original == ROOM else None)
 
 
+def boiler_route():
+    """Verified Compact C pages. Only open a confirmed selection or go back/next."""
+    yield Move(main(37).labels, 37)
+    yield Move(ROUTE[0].labels, 17)
+    for row, fields in ((87, BOILER_FIELDS[:3]), (121, BOILER_FIELDS[3:])):
+        yield Move(BOILER_MENU, 21, row)
+        yield Move(BOILER_MENU, 22, row, selected=19)
+        for index, field in enumerate(fields):
+            labels = {(31, 28): "Kessel", (20, 53): field[1]}
+            if field[2]:
+                labels[20, 77] = field[2]
+            yield Move(labels, 5 if index + 1 < len(fields) else 1, field=field)
+    yield Move(BOILER_MENU, 1)
+    yield Move(ROUTE[0].labels, 1)
+
+
 def route(screen):
     yield from system_role()
     original = yield role_page("inspect")
@@ -161,7 +192,12 @@ def route(screen):
     for i in range(2, len(FIELDS)):
         yield from visit(screen, i)
     yield Move(pages, 1)
-    if screen.change is None:
+    if screen.boiler:
+        yield Move(heating, 9)
+        yield from boiler_route()
+        if original == MASTER or screen.hold:
+            yield Move(main(37).labels, None)
+    elif screen.change is None:
         yield Move(heating, 9)
         yield from water_route(original)
     else:
@@ -174,10 +210,28 @@ def route(screen):
 
 
 class InstallerScreen(p.Screen):
-    def __init__(self, code=None, *, mark=None, change=None, **kwargs):
+    def __init__(
+        self,
+        code=None,
+        *,
+        mark=None,
+        change=None,
+        boiler=False,
+        hold=False,
+        resume=False,
+        **kwargs,
+    ):
         super().__init__(extended=True, **kwargs)
         if change is not None and (code is None or not isinstance(change, Change)):
             raise ValueError
+        if boiler and (change is not None or code is None):
+            raise ValueError("Boiler diagnostics require a dedicated read")
+        if (hold or resume) and not boiler:
+            raise ValueError("Only diagnostic reads can hold a role")
+        self.hold = hold
+        self.resume = resume
+        self.boiler = boiler
+        self.sampled_at = None
         self.change = change
         self.edit_field = None
         self.restore_only = code is None
@@ -232,21 +286,47 @@ class InstallerScreen(p.Screen):
             if role not in (ROOM, MASTER):
                 return p._NO_TOUCH
             if key == "inspect":
+                if self.resume and role != MASTER:
+                    raise IncompleteData("Diagnostic role changed")
                 key = (
                     (None if self.restore_only else 23)
                     if role == ROOM
                     else (23 if self.restore_only else 1)
                 )
+        if m.labels is BOILER_MENU:
+            if self.buttons.get(21) != BUTTONS[21] or 25 in self.buttons:
+                return p._NO_TOUCH
+            if key == 22 and ((20 in self.buttons) != (m.y == 87)):
+                return p._NO_TOUCH
         if m.field:
             name, _, _, unit = m.field
             raw = self.labels.get((300, 133 if unit else 134), "")
+            if m.field in BOILER_FIELDS and (
+                25 in self.buttons or self.buttons.get(1) != BUTTONS[1]
+            ):
+                return p._NO_TOUCH
             if unit:
                 if not re.fullmatch(r"-?\d{1,3}(?:[.,]\d+)? " + re.escape(unit), raw):
                     return p._NO_TOUCH
                 value = float(raw.split()[0].replace(",", "."))
                 if m.field in WATER_FIELDS and (value < 0 or 25 in self.buttons):
                     return p._NO_TOUCH
+                if (
+                    m.field in BOILER_FIELDS
+                    and not (0.5 if name == "boiler_overrun" else 0) <= value <= 60
+                ):
+                    return p._NO_TOUCH
                 self.data[name] = value
+            elif name == "boiler_type":
+                model = self.labels.get((300, 158))
+                if raw != "Gasbrennwert" or model != "Modula NT/III":
+                    return p._NO_TOUCH
+                self.data[name] = f"{raw} {model}"
+            elif name == "boiler_demand":
+                if raw not in ("Ein Heizung", "Ein Warmwasser", "Aus"):
+                    return p._NO_TOUCH
+                self.data[name] = raw
+                self.sampled_at = datetime.now(UTC).isoformat()
             elif raw and len(raw) <= 50:
                 self.data[name] = raw
             else:
@@ -264,7 +344,11 @@ class InstallerScreen(p.Screen):
             return p._NO_TOUCH
         if m.selected and m.selected not in self.buttons:
             return p._NO_TOUCH
-        bounds = (20, 36, 260, 206) if key == 21 and m.y != 121 else BUTTONS[key]
+        bounds = (
+            (20, 36, 260, 206)
+            if key == 21 and m.y != 121 and m.labels is not BOILER_MENU
+            else BUTTONS[key]
+        )
         if self.buttons.get(key) != bounds:
             return p._NO_TOUCH
         if m.auth and key in (3, 25) and 4 not in self.buttons:
@@ -284,7 +368,9 @@ class InstallerScreen(p.Screen):
         self.ready = now + self.page_delay
         self.deadline = self.ready + self.page_timeout
         self.move = self.moves.send(role)
-        return key, (x + r) // 2, m.y or (y + b) // 2
+        if m.labels is BOILER_MENU and key == 21:
+            return key, 155, m.y - 4
+        return key, (x + r) // 2, (m.y if key == 21 else 0) or (y + b) // 2
 
 
 def valid_code(code):
@@ -308,7 +394,18 @@ async def restore(host, identity, **options):
     raise RestoreError("Display role not confirmed")
 
 
-async def read(host, identity, code, journal, *, change=None, **options):
+async def read(
+    host,
+    identity,
+    code,
+    journal,
+    *,
+    change=None,
+    boiler=False,
+    hold=False,
+    resume=False,
+    **options,
+):
     changed = False
 
     async def mark():
@@ -316,12 +413,23 @@ async def read(host, identity, code, journal, *, change=None, **options):
         await journal(True)
         changed = True
 
-    screen = InstallerScreen(code, mark=mark, change=change, **options)
+    screen = InstallerScreen(
+        code,
+        mark=mark,
+        change=change,
+        boiler=boiler,
+        hold=hold,
+        resume=resume,
+        **options,
+    )
     try:
         values = await p._session(host, identity, screen)
         if change and values.get(change.field) != change.target:
             raise ChangeRefused("Unconfirmed display value")
-        if set(values) != set(HEATING_KEYS if change else KEYS):
+        expected = (
+            HEATING_KEYS + BOILER_KEYS if boiler else (HEATING_KEYS if change else KEYS)
+        )
+        if set(values) != set(expected) or (boiler and not screen.sampled_at):
             raise IncompleteData("Incomplete installation data")
     except BaseException as exc:
         # Never report display text, keypresses, or an index into the code entry.
@@ -352,6 +460,8 @@ async def read(host, identity, code, journal, *, change=None, **options):
         ):
             raise AccessError("Protected page not verified") from exc
         raise
-    if changed:
+    if changed and not hold:
         await journal(False)
+    if boiler:
+        return {**{k: values[k] for k in BOILER_KEYS}, "sampled_at": screen.sampled_at}
     return values

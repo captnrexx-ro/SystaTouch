@@ -165,11 +165,29 @@
       },
       "circulation_follows_water": {
         "name": "Zirkulation nach Warmwasserprogramm"
+      },
+      "boiler_overrun": {
+        "name": "Nachlauf Kesselpumpe oder Umschaltventil"
+      },
+      "boiler_min_runtime": {
+        "name": "Minimale Kessellaufzeit"
+      },
+      "boiler_type": {
+        "name": "Kesseltyp"
+      },
+      "boiler_demand": {
+        "name": "Letzte Kesselanforderung"
       }
     },
     "button": {
       "read_installation": {
         "name": "Anlagendaten aktualisieren"
+      },
+      "end_boiler": {
+        "name": "Kesseldiagnose beenden"
+      },
+      "read_boiler": {
+        "name": "Kesseldiagnose lesen"
       }
     }
   },

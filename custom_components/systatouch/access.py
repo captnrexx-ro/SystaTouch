@@ -58,6 +58,9 @@ class Access(DataUpdateCoordinator[dict]):
         self.active = None
         self.stopped = False
         self.config = {}
+        self.boiler_status = "idle"
+        self.expires = None
+        self.timer = None
         self.status = "pending"
         self.last_failure = None
         self.retry_pending = False
@@ -126,7 +129,7 @@ class Access(DataUpdateCoordinator[dict]):
         await self.save(pending=pending)
         self.pending = pending
 
-    async def run(self, code=None, change=None):
+    async def run(self, code=None, change=None, *, boiler=False, hold=False):
         """Keep HA responsive. An unload waits for the role transaction to finish."""
         if self.stopped:
             raise protocol.DisplayError("Reader stopped")
@@ -142,7 +145,13 @@ class Access(DataUpdateCoordinator[dict]):
             if code is None:
                 return await installer.restore(*controller, **self.timing)
             return await installer.read(
-                *controller, code, mark, change=change, **self.timing
+                *controller,
+                code,
+                mark,
+                change=change,
+                boiler=boiler,
+                **({"hold": True, "resume": self.expires is not None} if hold else {}),
+                **self.timing,
             )
 
         self.active = loop.run_in_executor(None, asyncio.run, job())
@@ -176,6 +185,7 @@ class Access(DataUpdateCoordinator[dict]):
                 or not self.enabled
                 or not code
                 or self.pending
+                or self.expires
                 or self.status != "complete"
                 or not self.last_update_success
                 or self.data.get(change.field) != change.old
@@ -240,13 +250,75 @@ class Access(DataUpdateCoordinator[dict]):
         self.retry_pending = False
         self.async_set_updated_data({**snapshot, "installation_read": when})
 
+    @property
+    def needs_restore(self):
+        return self.pending and not self.expires
+
+    def _cancel_timer(self):
+        if self.timer:
+            self.timer.cancel()
+        self.timer = self.expires = None
+
+    def touch(self):
+        if self.expires:
+            self._arm()
+            self.async_update_listeners()
+
+    def _arm(self, started=None):
+        self._cancel_timer()
+        self.expires = (started or datetime.now(UTC)) + timedelta(hours=1)
+        deadline = self.expires
+
+        def expire():
+            if not self.stopped and deadline == self.expires:
+                self.entry.async_create_background_task(
+                    self.hass, self.end_boiler(deadline), "SystaTouch end diagnostics"
+                )
+
+        self.timer = asyncio.get_running_loop().call_later(
+            max(0, (deadline - datetime.now(UTC)).total_seconds()), expire
+        )
+
+    async def end_boiler(self, deadline=None):
+        async with self.lock:
+            if self.stopped or (deadline and deadline != self.expires):
+                return
+            if self.expires or self.pending:
+                await self._finish()
+
+    async def _finish(self):
+        self._cancel_timer()
+        self.boiler_status = "closing"
+        self.async_update_listeners()
+        try:
+            await self.recover()
+            self.boiler_status = "idle"
+        except (protocol.DisplayError, OSError) as exc:
+            self.record_failure(exc, False)
+            self.boiler_status = "restore"
+        finally:
+            self.async_update_listeners()
+
     async def recover(self):
-        if self.pending:
+        if self.needs_restore:
             await self.run()
             await self.journal(False)
+            if self.boiler_status == "restore":
+                self.boiler_status = "idle"
             if not self.enabled:
                 await self.forget()
             elif self.status == "restore":
+                if (
+                    self.data
+                    and self.config.get("password")
+                    and not self.config.get("failed")
+                    and not self.config.get("paused")
+                    and set(installer.KEYS) <= self.data.keys()
+                ):
+                    self.status = "complete"
+                    self.last_update_success = True
+                    self.async_update_listeners()
+                    return
                 self.status = (
                     "paused"
                     if self.config.get("paused")
@@ -259,6 +331,8 @@ class Access(DataUpdateCoordinator[dict]):
 
     async def verify(self, code):
         async with self.lock:
+            if self.expires:
+                await self._finish()
             await self.recover()
             return await self.run(code)
 
@@ -279,7 +353,7 @@ class Access(DataUpdateCoordinator[dict]):
             "at": datetime.now(UTC).isoformat(),
             "reason": type(exc).__name__,
             "phase": "restore"
-            if self.pending
+            if self.needs_restore
             else getattr(
                 exc,
                 "read_phase",
@@ -287,6 +361,52 @@ class Access(DataUpdateCoordinator[dict]):
             ),
             "retry": retry,
         }
+
+    async def read_boiler(self):
+        """One explicit sample. Keep the installation schedule and its cache separate."""
+        if self.stopped:
+            return
+        if self.lock.locked():
+            if self.boiler_status in ("reading", "closing"):
+                return
+            self.boiler_status = "busy"
+            self.async_update_listeners()
+            return
+        async with self.lock:
+            code = self.config.get("password")
+            if (
+                not self.enabled
+                or not code
+                or self.needs_restore
+                or self.config.get("paused")
+                or self.status != "complete"
+            ):
+                self.boiler_status = "blocked"
+                self.async_update_listeners()
+                return
+            started = datetime.now(UTC)
+            self.boiler_status = "reading"
+            self.async_update_listeners()
+            try:
+                sample = await self.run(code, boiler=True, hold=True)
+                await self.save(boiler_sample=sample)
+                self._arm(started)
+                self.boiler_status = "complete"
+            except (protocol.DisplayError, OSError) as exc:
+                self.boiler_status = "failed"
+                self.record_failure(exc, False)
+                if isinstance(exc, installer.AccessError):
+                    self.status = "paused"
+                    await self.save(
+                        paused=True, failed=True, read_due=None, retry_pending=False
+                    )
+            finally:
+                if self.boiler_status != "complete":
+                    if self.expires or self.pending:
+                        await self._finish()
+                    if not self.pending:
+                        self.boiler_status = "failed"
+                self.async_update_listeners()
 
     async def manual_read(self):
         """One explicit read may resume a paused installation reader."""
@@ -355,7 +475,8 @@ class Access(DataUpdateCoordinator[dict]):
         return {**snapshot, "installation_read": when}
 
     async def async_shutdown(self):
-        self.stopped = True
-        await super().async_shutdown()
         async with self.lock:
-            pass
+            if self.expires:
+                await self._finish()
+            self.stopped = True
+        await super().async_shutdown()

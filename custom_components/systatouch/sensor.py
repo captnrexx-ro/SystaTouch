@@ -13,10 +13,11 @@ from homeassistant.helpers.device_registry import DeviceInfo
 from homeassistant.helpers.update_coordinator import CoordinatorEntity
 
 from . import DOMAIN, SLOW_KEYS, SystaEntry
+from .installer import BOILER_KEYS
 from .installer import KEYS as INSTALLATION
 from .pages import ROUTE
 
-EXTRA = INSTALLATION + ("installation_read", "installation_status")
+EXTRA = INSTALLATION + BOILER_KEYS + ("installation_read", "installation_status")
 
 DIAGNOSTICS = (
     "mode",
@@ -82,7 +83,7 @@ class SystaSensor(CoordinatorEntity, SensorEntity):
             self._attr_native_unit_of_measurement = "K/K"
         elif key in ("boiler_lift", "water_delta", "circulation_delta"):
             self._attr_native_unit_of_measurement = "K"
-        elif key == "preheat":
+        elif key in ("preheat", "boiler_overrun", "boiler_min_runtime"):
             self._attr_device_class = Class.DURATION
             self._attr_native_unit_of_measurement = UnitOfTime.MINUTES
         elif key == "installation_status":
@@ -112,12 +113,29 @@ class SystaSensor(CoordinatorEntity, SensorEntity):
 
     @property
     def extra_state_attributes(self):
+        if self.translation_key in BOILER_KEYS:
+            sample = self.coordinator.config.get("boiler_sample", {})
+            return {
+                "diagnostic_entry": self.coordinator.entry.entry_id
+                if self.translation_key == "boiler_demand"
+                else None,
+                "diagnostic_until": self.coordinator.expires.isoformat()
+                if self.coordinator.expires
+                else None,
+                "restore_required": bool(self.coordinator.needs_restore),
+                "sampled_at": sample.get("sampled_at"),
+                "read_status": self.coordinator.boiler_status,
+            }
+
         if self.translation_key == "water_target_temp":
             data = self.coordinator.data or {}
             if "water_target_temp" in data and data["water_target_temp"] is None:
                 return {"warmwasser_gesperrt": True}
         if self.translation_key == "installation_status":
-            return {"changes": self.coordinator.history[:10]}
+            return {
+                "changes": self.coordinator.history[:10],
+                "boiler_read_status": self.coordinator.boiler_status,
+            }
         if self.translation_key == "scan" and self.coordinator.startup:
             return {
                 "startup_pending": self.coordinator.startup.get("pending", []),
@@ -134,6 +152,8 @@ class SystaSensor(CoordinatorEntity, SensorEntity):
 
     @property
     def available(self):
+        if self.translation_key in BOILER_KEYS:
+            return True
         if self.translation_key == "installation_status":
             return True
         if self.translation_key == "installation_read":
@@ -146,6 +166,10 @@ class SystaSensor(CoordinatorEntity, SensorEntity):
 
     @property
     def native_value(self):
+        if self.translation_key in BOILER_KEYS:
+            return self.coordinator.config.get("boiler_sample", {}).get(
+                self.translation_key
+            )
         if self.translation_key == "installation_status":
             return self.coordinator.status
         return (self.coordinator.data or {}).get(self.translation_key)

@@ -6,6 +6,8 @@
 
 SystaTouch liest den Paradigma Compact C über das lokale Netzwerk aus. Die Integration bringt ein virtuelles Display, einen Menübaum und ein Beispieldashboard mit. Ein zusätzlicher Server oder ein Cloud-Konto ist dafür nicht erforderlich.
 
+**0.10.0** ergänzt die Kesseldiagnose auf Abruf. Im Fachhandwerker-Modus erfasst die Taste „Kesseldiagnose lesen“ Nachlauf, minimale Laufzeit, Kesseltyp und die aktuelle Anforderung mit Zeitstempel. Die Rolle bleibt bis zum Beenden oder 60 Minuten ohne Bedienung aktiv. Zwischen den Abrufen bleibt das Display frei.
+
 **0.9.2** warnt vor Heizkreisänderungen bei unbestätigter Reglersoftware. Änderungen bleiben mit Fachhandwerkerfreigabe und Einzelbestätigung möglich. [Reglerversion bestätigen](https://github.com/captnrexx-ro/SystaTouch/issues/new?template=reglerversion.md). Die deutsche Sprache am Regler ist erforderlich, weil die Integration die Seitentitel prüft. Die isolierten Integrationstests liefen mit Home Assistant Core 2026.12.4. Andere Regler, Displaysprachen, Solar- und Pelletanlagen sind noch nicht bestätigt.
 
 ## Was lässt sich ablesen?
@@ -24,7 +26,7 @@ Für häufige Messungen empfehlen wir die [Paradigma-Integration von nussfuellun
 - **Modbus** für Temperaturverläufe, Betriebszustände und kurze Vorgänge wie die Speicherladung.
 - **SystaTouch** für das virtuelle Display, Zeitprogramme auf Abruf und die langfristige Beobachtung von Kesseldruck und Heizkurve. Im Fachhandwerker-Modus lassen sich ausgewählte Heizkreisparameter nach Bestätigung ändern. Bitte vorher die [Anleitung](ANLEITUNG.md) lesen.
 
-Auf unserer Testanlage stellte Paradigma 2.6.4 insgesamt 24 Entitäten bereit, SystaTouch 0.9.2 im Fachhandwerker-Modus 46. Dazu zählen auch Bedienelemente. Der Umfang hängt von Anlage und Konfiguration ab. Für überlappende Messwerte empfehlen wir, in der Langzeitstatistik eine Quelle pro Messgröße zu verwenden.
+Auf unserer Testanlage stellte Paradigma 2.6.4 insgesamt 24 Entitäten bereit, SystaTouch 0.9.2 im Fachhandwerker-Modus 46 und SystaTouch 0.10.0 im selben Modus 52. Dazu zählen auch Bedienelemente. Der Umfang hängt von Anlage und Konfiguration ab. Für überlappende Messwerte empfehlen wir, in der Langzeitstatistik eine Quelle pro Messgröße zu verwenden.
 
 ## Vorschau mit Beispieldaten
 

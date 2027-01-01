@@ -15,7 +15,7 @@ from .display import Live
 from .explore import Explorer
 from .week import PLANS, Week
 
-URL = "/systatouch-static/display-092.js"
+URL = "/systatouch-static/display-0100b3.js"
 
 
 async def register(hass):
@@ -25,6 +25,7 @@ async def register(hass):
     frontend.add_extra_js_url(hass, URL)
     ws.async_register_command(hass, subscribe)
     ws.async_register_command(hass, navigate)
+    ws.async_register_command(hass, diagnosis)
 
 
 def resolve(hass, msg):
@@ -73,7 +74,7 @@ class Viewer:
         access = coordinator.access
         reason = "closed"
         try:
-            if access.lock.locked() or access.pending or coordinator.stopping:
+            if access.lock.locked() or access.needs_restore or coordinator.stopping:
                 reason = "busy"
                 return
             async with access.lock:
@@ -118,7 +119,7 @@ def subscribe(hass, connection, msg):
         return
     c = entry.runtime_data
     if (
-        c.access.pending
+        c.access.needs_restore
         or c.stopping
         or c.access.lock.locked()
         or (c.viewer and not c.viewer.task.done())
@@ -163,4 +164,29 @@ def navigate(hass, connection, msg):
             msg["id"], "stale", "Seite hat sich geändert. Bitte erneut wählen."
         )
         return
+    entry.runtime_data.access.touch()
+    connection.send_result(msg["id"])
+
+
+@ws.websocket_command(
+    {
+        "type": "systatouch/diagnosis",
+        vol.Required("entry_id"): str,
+        vol.Required("action"): vol.In(("read", "end")),
+    }
+)
+@ws.require_admin
+@callback
+def diagnosis(hass, connection, msg):
+    entry = resolve(hass, msg)
+    if (
+        not entry
+        or not entry.runtime_data.access.enabled
+        or entry.runtime_data.stopping
+    ):
+        connection.send_error(msg["id"], "unavailable", "Diagnose nicht verfügbar")
+        return
+    access = entry.runtime_data.access
+    action = access.end_boiler if msg["action"] == "end" else access.read_boiler
+    entry.async_create_background_task(hass, action(), "SystaTouch diagnostics")
     connection.send_result(msg["id"])

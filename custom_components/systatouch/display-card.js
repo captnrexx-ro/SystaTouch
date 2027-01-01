@@ -19,9 +19,14 @@ class SystaTouchDisplay extends HTMLElement {
     const mode = hass.states?.["sensor.systatouch_heizkreis_betriebsart"]?.state;
     const changed = mode !== this.ha?.states?.["sensor.systatouch_heizkreis_betriebsart"]?.state;
     if (changed && !this.config?.entry_id) this.activeProgram = mode;
+    const matches = Object.values(hass.states || {}).filter(s => s.attributes?.diagnostic_entry &&
+      (!this.config?.entry_id || this.config.entry_id === s.attributes.diagnostic_entry));
+    const demand = matches.length === 1 ? matches[0] : null;
+    const refreshed = demand !== this.demand;
+    this.demand = demand;
     this.ha = hass;
     if (!hass.user?.is_admin) this.weeks = {};
-    if (update || changed) this.render();
+    if (update || changed || refreshed) this.render();
   }
   connectedCallback() { this.render(); }
   disconnectedCallback() { this.stop(); }
@@ -303,7 +308,7 @@ class SystaTouchDisplay extends HTMLElement {
       .field span{font-size:12px;color:var(--secondary-text-color);font-variant-numeric:tabular-nums}
       .blocked{font-weight:bold;border-left:3px solid #d88c27;padding-left:7px}
       .tree a{display:block;color:var(--primary-color);padding:10px 0}.tree p.legend{color:var(--secondary-text-color)}
-      .plans h3{margin:18px 0 4px}.plans .row{margin-top:10px;border-top:1px solid var(--divider-color,#aaa5)}
+      .plans h3{margin:18px 0 4px}.plans .row{flex-wrap:wrap;margin-top:10px;border-top:1px solid var(--divider-color,#aaa5)}
       .plans button{padding:9px 10px;font-size:14px}.plans .row b{font-size:15px}.days{margin:12px 0 5px;font-weight:600;font-size:14px}
       .track{display:flex;height:13px;overflow:hidden;border-radius:4px}
       .normal{background:#148976}.comfort{background:#de7519}.reduced{background:#537dc6}.blockedTime{background:#81858e}
@@ -314,7 +319,7 @@ class SystaTouchDisplay extends HTMLElement {
       .key i{height:9px;width:9px;border-radius:50%}.switches{margin:6px 0 16px}
       .axis{display:flex;justify-content:space-between;font-size:11px;color:var(--secondary-text-color);margin:2px 0}
       .times{font-variant-numeric:tabular-nums;font-size:14px;line-height:1.55;margin-bottom:10px}
-    </style><ha-card><header>SystaTouch <small>0.9.2</small></header>
+    </style><ha-card><header>SystaTouch <small>0.10.0</small></header>
     <section><div class="eyebrow">COMPACT C · LESEMODUS</div><h2 aria-live="polite"></h2>
     <div id="values"></div><nav></nav></section><footer></footer></ha-card>`;
     const el = (tag,parent,text,cls) => {
@@ -336,6 +341,30 @@ class SystaTouchDisplay extends HTMLElement {
       el("p",values,"Die Verbindung dauert etwa 15 Sekunden. Während der Bedienung warten automatische Abfragen.");
       btn(nav,"Display öffnen",()=>this.start(),"primary");
       btn(nav,"Menü erkunden",()=>this.start(true));
+      if (this.demand) {
+        const a = this.demand.attributes;
+        const box = el("section",card,undefined,"plans");
+        const row = el("div",box,undefined,"row");
+        const press = async action => {
+          try {
+            await this.ha.callWS({type:"systatouch/diagnosis",entry_id:a.diagnostic_entry,action});
+          } catch {
+            this.message="Diagnose nicht verfügbar";
+            this.render();
+          }
+        };
+        const status = {reading:"Lese Kessel …",closing:"Stelle Rolle wieder her …",
+          busy:"Display belegt",failed:"Abfrage fehlgeschlagen",blocked:"Zugang prüfen"};
+        const active = a.diagnostic_until;
+        el("b",row,active ? "Kesseldiagnose · Hauptbedienteil" : "Kesseldiagnose");
+        if (active) el("p",box,"Sitzungsende um "+new Date(active).toLocaleTimeString());
+        if (a.sampled_at) el("p",box,"Zuletzt "+this.demand.state+" · "+new Date(a.sampled_at).toLocaleString());
+        if (status[a.read_status]) el("p",box,status[a.read_status]);
+        if (!["reading","closing"].includes(a.read_status)) {
+          if (!a.restore_required) btn(row,active?"Aktualisieren":"Diagnose starten",()=>press("read"));
+          if (active || a.restore_required) btn(row,active?"Diagnose beenden":"Rolle wiederherstellen",()=>press("end"));
+        }
+      }
       this.discoveries(card,el);
       this.inventory(card,el);
       if (this.message) el("div",card,this.message,"status");

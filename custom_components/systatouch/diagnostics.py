@@ -10,8 +10,13 @@ async def async_get_config_entry_diagnostics(hass, entry):
     reports = coordinator.reports
     return {
         "installation": {
+            "boiler_read_status": coordinator.access.boiler_status,
+            "boiler_sampled_at": coordinator.access.config.get("boiler_sample", {}).get(
+                "sampled_at"
+            ),
             "enabled": coordinator.access.enabled,
-            "restore_pending": coordinator.access.pending,
+            "restore_pending": coordinator.access.needs_restore,
+            "diagnosis_active": bool(coordinator.access.expires),
             "status": coordinator.access.status
             if coordinator.access.enabled
             else "disabled",

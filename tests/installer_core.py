@@ -7,6 +7,7 @@ import shutil
 import sys
 import tempfile
 from contextlib import ExitStack
+from datetime import timedelta
 from pathlib import Path
 from unittest.mock import patch
 
@@ -126,17 +127,132 @@ async def run(folder):
             }
             ids = {r.entity_id for r in registry}
             assert refs <= ids, refs - ids
-            assert len(ids) == 46
+            assert len(ids) == 52
             assert (
                 hass.states.get("sensor.systatouch_anlagendaten_status").state
                 == "complete"
             )
             print(
-                "OK verified, reloaded, 46 entities, dashboard and diagnostics",
+                "OK verified, reloaded, 52 entities, dashboard and diagnostics",
                 access.data,
             )
             if not LIVE:
                 assert len(calls) == 2
+                demand = "sensor.systatouch_letzte_kesselanforderung"
+                assert hass.states.get(demand).state == "unknown"
+                sample = dict(
+                    zip(
+                        installer.BOILER_KEYS,
+                        [1, 5, "Gasbrennwert Modula NT/III", "Ein Heizung"],
+                        strict=True,
+                    )
+                )
+                before = (
+                    access.config["when"],
+                    access.data.copy(),
+                    access.update_interval,
+                )
+                sample["sampled_at"] = "2026-12-31T08:08:50+00:00"
+                async with access.lock:
+                    await access.read_boiler()
+                    assert access.boiler_status == "busy"
+                with patch.object(installer, "read", return_value=sample) as read:
+                    await hass.services.async_call(
+                        "button",
+                        "press",
+                        {"entity_id": "button.systatouch_kesseldiagnose_lesen"},
+                        blocking=True,
+                    )
+                    async with asyncio.timeout(5):
+                        while access.boiler_status != "complete":
+                            await asyncio.sleep(0.05)
+                    assert (
+                        read.await_count == 1
+                        and read.await_args.kwargs["boiler"]
+                        and read.await_args.kwargs["change"] is None
+                    )
+                assert before == (
+                    access.config["when"],
+                    access.data,
+                    access.update_interval,
+                )
+                assert hass.states.get(demand).state == "Ein Heizung"
+                stamp = hass.states.get(demand).attributes["sampled_at"]
+                assert stamp == sample["sampled_at"]
+                assert access.expires and read.await_args.kwargs["hold"]
+                assert not read.await_args.kwargs["resume"]
+                with patch.object(installer, "restore") as restore:
+                    # An existing master is never switched back to Heizkreis.
+                    await access.end_boiler()
+                    restore.assert_not_awaited()
+                    assert not access.expires and not access.timer
+
+                    async def held(host, identity, code, journal, **kwargs):
+                        if not kwargs["resume"]:
+                            await journal(True)
+                        return sample
+
+                    with patch.object(installer, "read", side_effect=held) as diag:
+                        await access.read_boiler()
+                        assert access.pending and not access.needs_restore
+                        old = access.expires
+                        assert (
+                            3590
+                            < access.timer.when() - asyncio.get_running_loop().time()
+                            <= 3600
+                        )
+                        await access.recover()
+                        assert old == access.expires
+                        await access.read_boiler()
+                        assert diag.await_args.kwargs["resume"]
+                        assert access.expires > old
+                        await access.end_boiler(old)
+                        restore.assert_not_awaited()
+                        assert access.expires
+                        access.touch()
+                        access._arm(access.expires - timedelta(hours=2))
+                        async with asyncio.timeout(5):
+                            while access.expires or access.pending:
+                                await asyncio.sleep(0.05)
+                        restore.assert_awaited_once()
+                        assert not access.pending and not access.timer
+                        await access.read_boiler()
+                        restore.side_effect = installer.RestoreError("offline")
+                        await hass.services.async_call(
+                            "button",
+                            "press",
+                            {"entity_id": "button.systatouch_kesseldiagnose_beenden"},
+                            blocking=True,
+                        )
+                        async with asyncio.timeout(5):
+                            while access.boiler_status != "restore":
+                                await asyncio.sleep(0.05)
+                        assert (
+                            access.needs_restore
+                            and (await access.store.async_load())["pending"]
+                        )
+                        restore.side_effect = None
+                        await access.end_boiler()
+                        assert not access.pending
+                        await access.read_boiler()
+                print(
+                    "OK held role, refresh, original master, timeout, manual end, offline recovery"
+                )
+                with (
+                    patch.object(
+                        installer,
+                        "read",
+                        side_effect=protocol.NavigationTimeout("test"),
+                    ),
+                    patch.object(installer, "restore"),
+                ):
+                    await access.read_boiler()
+                assert access.boiler_status == "failed" and access.status == "complete"
+                assert hass.states.get(demand).attributes["sampled_at"] == stamp
+                assert hass.states.get(demand).attributes["read_status"] == "failed"
+                print(
+                    "OK isolated boiler demand, timestamp, failed read and unchanged schedule"
+                )
                 await hass.services.async_call(
                     "button",
                     "press",
@@ -156,7 +272,9 @@ async def run(folder):
                     access = entry.runtime_data.access
                     restore.assert_awaited_once()
                     assert not access.pending
+                    assert access.status == "complete"
                     assert access.data["slope"] == 1.3 and len(calls) == 3
+                    assert hass.states.get(demand).attributes["sampled_at"] == stamp
                 print("OK restored after reload, retained cache")
 
                 # Simulate the cached nine-field snapshot from 0.6.1.

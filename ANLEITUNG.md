@@ -4,6 +4,31 @@ Ab Version 0.4.0 läuft jede Sensorabfrage in einem eigenen, kurzlebigen Thread 
 
 Seit Version 0.3.2 prüft SystaTouch bei aktivem Sequenzmodus die Befehlsnummern wie SystaPi 3.1. Die Prüfung funktioniert auch bei ausgeschalteter Diagnose. Bei verworfenen Befehlen setzt der Leser im selben Antworttelegramm keine virtuelle Taste.
 
+## Kesseldiagnose ab 0.10.0
+
+Im Fachhandwerker-Modus **Diagnose starten** am virtuellen Display oder **Kesseldiagnose lesen** im Dashboard drücken. Bei Bedarf wechselt SystaTouch einmal von Heizkreis auf Hauptbedienteil. **Aktualisieren** oder ein erneuter Druck auf die Lesetaste liest die vier Werte erneut. Zwischen den Abrufen bleibt das Display frei. Es gibt keine zusätzlichen automatischen Messungen.
+
+**Kesseldiagnose beenden** stellt die ursprüngliche Rolle wieder her. Ein bereits aktives Hauptbedienteil bleibt aktiv. Auch das Schließen des Browsers lässt die Sitzung bis zum Ablauf weiterlaufen. Nach 60 Minuten ohne manuelle Diagnoseabfrage oder bestätigte Navigation am virtuellen Display endet sie automatisch. Automatische Abfragen verlängern die Sitzung nicht. Physische Tasten am Regler kann die Integration nicht erfassen. Bei belegtem Display wartet die Rückstellung auf die laufende Abfrage.
+
+Heizkreisänderungen sind während der Diagnose gesperrt. Eine fehlgeschlagene Diagnoselesung beendet die Sitzung. Bei einem Ausfall bleibt eine notwendige Rückstellung gespeichert. SystaTouch holt sie vor der nächsten regulären Messung nach, auch nach einem Neustart.
+
+**Wie häufig wechselt die Rolle?** Die normale Kesselabfrage und die Vollabfrage wechseln die Rolle nie. Die freigeschaltete Anlagendatenabfrage wechselt im Normalbetrieb einmal pro 24 Stunden hin und zurück. Manuell ausgelöste Abfragen und Wiederholungen können weitere Wechsel auslösen. Jede erfolgreiche Heizkreisänderung umfasst drei Sitzungen mit jeweils eigener Rollenprüfung. Bei bereits aktivem Hauptbedienteil entfällt der Wechsel.
+
+Am Compact C V2.20 dauerte der erste Abruf 59 Sekunden und der zweite 56 Sekunden. Nach fünf Sekunden Verbindungspause blieb das Hauptbedienteil aktiv. Der Regler verlangte bei beiden Abrufen den Fachhandwerkercode. Die Integration gibt ihn automatisch ein. Die Rückstellung über eine eigene Verbindung dauerte rund 22 Sekunden. Der Regler zeigte „Ein Heizung“. „Ein Warmwasser“ und „Aus“ wurden in Simulationen geprüft. Der normale Schnellzugriff zeigte nur „Ein“. In der Rolle Heizkreis war im Kesselmenü nur „Zähler“ sichtbar.
+
+Die Beta prüft die deutsche Menüfolge des Compact C mit der zweizeiligen Typanzeige „Gasbrennwert Modula NT/III“. Bei abweichenden Seiten bricht sie ab. Die Taste löst einen einzelnen Versuch aus. Bei einem belegten Display später erneut drücken.
+
+| Sensor | Bedeutung |
+|---|---|
+| Nachlauf Kesselpumpe oder Umschaltventil | Vorgabe des Reglers in Minuten. Bei Anschluss am Kessel kann dessen eigener Nachlauf maßgeblich sein. |
+| Minimale Kessellaufzeit | Vorgabe für den Heizbetrieb in Minuten. Sie gilt laut Anleitung TH-2884 S. 37 nicht für die Speicherladung. |
+| Kesseltyp | Beide Zeilen der Typanzeige |
+| Letzte Kesselanforderung | „Ein Heizung“, „Ein Warmwasser“ oder „Aus“ zum Ablesezeitpunkt gemäß TH-2884 S. 44 |
+
+Die Anforderung beschreibt, was der Regler beim Kessel anfordert. Ob der Brenner tatsächlich läuft, lässt sich daraus allein nicht ableiten. Einzelne Ablesungen eignen sich nicht zur Bestimmung von Ladezeiten. Der bisherige Kesselstatus wird weiterhin im normalen Messintervall aktualisiert.
+
+Alle vier Sensoren zeigen bis zur ersten erfolgreichen Diagnose „unbekannt“. Das Attribut `sampled_at` enthält den Zeitpunkt der Statusablesung, `read_status` den Stand des aktuellen Versuchs. Eine fehlgeschlagene Sitzung lässt die letzte vollständige Probe samt Zeitstempel stehen. Nach einem Neustart steht der Versuch auf `idle`. Die zuletzt gespeicherte Probe bleibt erhalten.
+
 ## Gestaffelter Start ab 0.9.0-beta.3
 
 Wenn das Display „Warmwassererwärmung gesperrt“ meldet und keinen Sollwert zeigt, ist Speicher Soll unbekannt (Attribut `warmwasser_gesperrt`). Die anderen Warmwasserwerte bleiben ablesbar.

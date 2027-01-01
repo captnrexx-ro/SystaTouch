@@ -150,6 +150,34 @@ views:
       - sensor.systatouch_anlagendaten_status
       - sensor.systatouch_anlagendaten_gelesen
       - button.systatouch_anlagendaten_aktualisieren
+    - type: entities
+      title: Kesseldiagnose auf Abruf
+      show_header_toggle: false
+      entities:
+      - button.systatouch_kesseldiagnose_lesen
+      - button.systatouch_kesseldiagnose_beenden
+      - sensor.systatouch_kesseltyp
+      - sensor.systatouch_nachlauf_kesselpumpe_oder_umschaltventil
+      - sensor.systatouch_minimale_kessellaufzeit
+      - sensor.systatouch_letzte_kesselanforderung
+    - type: markdown
+      content: >-
+        {% set id = 'sensor.systatouch_letzte_kesselanforderung' %}
+        {% set t = state_attr(id, 'sampled_at') %}
+        {% set status = state_attr(id, 'read_status') %}
+        {% set until = state_attr(id, 'diagnostic_until') %}
+        {% if until %}Hauptbedienteil aktiv bis {{ as_timestamp(until) | timestamp_custom('%H:%M:%S') }}.
+        {% elif status == 'closing' %}Rückstellung läuft.
+        {% elif status != 'reading' and state_attr(id, 'restore_required') %}Rückstellung ausstehend.
+        {% endif %}
+        {% if status == 'reading' %}Abfrage läuft.
+        {% elif status == 'busy' %}Sitzung belegt. Bitte später erneut versuchen.
+        {% elif status == 'failed' %}Abfrage fehlgeschlagen.
+        {% elif status == 'blocked' %}Abfrage gesperrt. Fachhandwerkerzugang prüfen.
+        {% endif %}
+        {% if t %}Letzte erfolgreiche Abfrage am {{ as_timestamp(t) | timestamp_custom('%d.%m.%Y um %H:%M:%S') }}.
+        {% else %}Noch keine Messung.{% endif %}
+        Die Anforderung ist eine Momentaufnahme des Reglers.
     - type: history-graph
       title: Vorlauf und Rücklauf
       hours_to_show: 24

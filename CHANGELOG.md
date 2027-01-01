@@ -1,5 +1,20 @@
 # Änderungen
 
+## 0.10.0
+
+- Kesseldiagnose auf Abruf mit vier Sensoren, Start- und Endetaste sowie Anzeige der verbleibenden Sitzung im virtuellen Display.
+- Am Compact C V2.20 mit Home Assistant Green geprüft. Ein erneuter Abruf bestätigte die Rolle Hauptbedienteil. Nach 60 Minuten ohne Bedienung begann die automatische Rückstellung. Der Regler bestätigte die Rückkehr zu Heizkreis. Regelmäßige Kesselabfragen verlängerten die Sitzung nicht.
+
+## 0.10.0-beta.3
+
+- Diagnosesitzung mit manueller Aktualisierung, eigener Endetaste und automatischer Rückstellung nach 60 Minuten ohne Bedienung. Virtuelles Display und Dashboard zeigen die Ablaufzeit.
+- Am Compact C V2.20 blieb die Bedienteilrolle zwischen zwei Verbindungen erhalten. Die Fachhandwerkerfreigabe musste bei beiden Abrufen erfolgen. Die ursprüngliche Rolle wurde nach dem Test bestätigt.
+
+## 0.10.0-beta.2
+
+- Vier Sensoren und die Taste „Kesseldiagnose lesen“ im Fachhandwerker-Modus. Die letzte vollständige Probe bleibt mit ihrem ursprünglichen Zeitstempel erhalten.
+- Kesseldiagnose auf Basis von 0.9.2 mit aktualisierter Dashboard-Vorlage. Leseroute und Rückkehr zur Rolle Heizkreis am Compact C V2.20 geprüft.
+
 ## 0.9.2
 
 - Bei unbekannter Reglersoftware erscheint vor Heizkreisänderungen ein Hinweis. Fachhandwerkerzugang, Einzelbestätigung und Rücklesung bleiben für alle Versionen gleich.

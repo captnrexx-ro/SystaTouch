@@ -165,11 +165,29 @@
       },
       "circulation_follows_water": {
         "name": "Circulation follows hot water schedule"
+      },
+      "boiler_overrun": {
+        "name": "Boiler pump or diverter valve overrun"
+      },
+      "boiler_min_runtime": {
+        "name": "Minimum boiler runtime"
+      },
+      "boiler_type": {
+        "name": "Boiler type"
+      },
+      "boiler_demand": {
+        "name": "Last boiler demand"
       }
     },
     "button": {
       "read_installation": {
         "name": "Refresh installation data"
+      },
+      "end_boiler": {
+        "name": "End boiler diagnostics"
+      },
+      "read_boiler": {
+        "name": "Read boiler diagnostics"
       }
     }
   },
