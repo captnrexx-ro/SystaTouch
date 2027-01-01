@@ -74,6 +74,30 @@ async def run(folder):
                     patch.object(protocol, "read_snapshot", return_value=demo)
                 )
             flow = hass.config_entries.flow
+            if sys.argv[1:2] != ["--live"]:
+                from urllib.parse import parse_qs, urlsplit
+
+                for label in (b"SystaComfort-II", b"private"):
+                    error = protocol.UnsupportedController(label, (b"V1.23", b"secret"))
+                    with patch.object(protocol, "identify", side_effect=error):
+                        f = await flow.async_init(
+                            "systatouch", context={"source": SOURCE_USER}
+                        )
+                        f = await flow.async_configure(f["flow_id"], {"host": host})
+                        assert f["step_id"] == error.step, f
+                        fields = f["description_placeholders"]
+                        body = parse_qs(urlsplit(fields["issue"]).query)["body"][0]
+                        assert fields["report"] in body and "V1.23" in body
+                        assert all(x not in body for x in (host, "private", "secret"))
+                        f = await flow.async_configure(f["flow_id"], {})
+                        assert f["step_id"] == "user"
+                        with patch.object(
+                            protocol, "identify", side_effect=TimeoutError
+                        ):
+                            f = await flow.async_configure(f["flow_id"], {"host": host})
+                        assert f["errors"] == {"base": "cannot_connect"}
+                        flow.async_abort(f["flow_id"])
+                        assert not hass.config_entries.async_entries("systatouch")
             r = await flow.async_init("systatouch", context={"source": SOURCE_USER})
             assert r["type"] == "form"
             r = await flow.async_configure(r["flow_id"], {"host": host})

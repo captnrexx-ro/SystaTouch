@@ -2,13 +2,15 @@
 
 [Deutsch](README.md)
 
+**0.10.1 · Controller discovery** – Setup continues only for Compact C. If SystaTouch detects a SystaComfort II or an unknown controller, it stops before accessing the display. You can copy the anonymous device report and [report your model](https://github.com/captnrexx-ro/SystaTouch/issues/new?template=regler.md). SystaComfort II discovery has only been tested with simulated replies.
+
 SystaTouch reads a Paradigma Compact C heating controller directly over the local network. It does not require a separate server or a cloud account. This is an independent community project with no affiliation to the manufacturer.
 
 **Compatibility.** Tested with Compact C 2.20 using German display labels. Home Assistant can use English. The controller must display German text because the reader checks page labels before navigating. Other firmware, solar and pellet systems have not been verified.
 
 ## 🚀 Coming soon
 
-We're testing these features on a Paradigma Compact C in daily use. The current stable release is **0.10.0**.
+We're testing these features on a Paradigma Compact C in daily use. The current stable release is **0.10.1**.
 
 ### 0.11.0 – Fault monitoring and notifications
 

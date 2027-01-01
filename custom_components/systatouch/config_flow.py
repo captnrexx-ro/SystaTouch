@@ -1,6 +1,8 @@
 """Configure by private IPv4 address. Session data is never persisted."""
 
+import json
 from time import monotonic
+from urllib.parse import urlencode
 
 import voluptuous as vol
 from homeassistant import config_entries
@@ -30,6 +32,12 @@ class SystaTouchFlow(config_entries.ConfigFlow, domain=DOMAIN):
     def async_get_options_flow(config_entry):
         return SystaOptionsFlow()
 
+    async def async_step_systacomfort_ii(self, user_input=None):
+        return await self.async_step_user()
+
+    async def async_step_unknown_controller(self, user_input=None):
+        return await self.async_step_user()
+
     async def async_step_user(self, user_input=None):
         errors = {}
         if user_input is not None:
@@ -38,6 +46,26 @@ class SystaTouchFlow(config_entries.ConfigFlow, domain=DOMAIN):
                 identity = await protocol.identify(host)
             except ValueError:
                 errors[CONF_HOST] = "invalid_host"
+            except protocol.UnsupportedController as exc:
+                report = json.dumps(exc.report, indent=2)
+                query = urlencode(
+                    {
+                        "template": "regler.md",
+                        "title": "[Controller] " + exc.report["controller"],
+                        "body": "Model / Modell (optional): \n\n```json\n"
+                        + report
+                        + "\n```\n\nNo personal data or credentials / Keine persönlichen Daten oder Zugangscodes.",
+                    }
+                )
+                return self.async_show_form(
+                    step_id=exc.step,
+                    data_schema=vol.Schema({}),
+                    description_placeholders={
+                        "report": report,
+                        "issue": "https://github.com/captnrexx-ro/SystaTouch/issues/new?"
+                        + query,
+                    },
+                )
             except (OSError, protocol.DisplayError):
                 errors["base"] = "cannot_connect"
             else:

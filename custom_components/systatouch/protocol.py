@@ -24,6 +24,31 @@ class DisplayError(Exception):
     """No trustworthy reading from this display."""
 
 
+class UnsupportedController(DisplayError):
+    """Keep only fixed model labels and strictly formatted discovery versions."""
+
+    def __init__(self, label, versions):
+        known = label.removesuffix(b"\0") in (
+            b"SystaComfort-II",
+            b"SystaComfort-II0",
+            b"SystaComfort II",
+            b"SystaComfort II0",
+            b"SystaComfortII",
+            b"SystaComfortII0",
+        )
+        self.step = "systacomfort_ii" if known else "unknown_controller"
+        self.report = {
+            "controller": "SystaComfort II" if known else "unknown",
+            "discovery_versions": [
+                v.decode("ascii")
+                if re.fullmatch(rb"V[0-9]{1,2}\.[0-9]{1,2}", v)
+                else None
+                for v in versions
+            ],
+        }
+        super().__init__(self.step)
+
+
 class NavigationTimeout(DisplayError):
     """A display page did not arrive in time."""
 
@@ -64,15 +89,22 @@ async def _discover(host):
             return reply
 
         info = await query(b"0 1 A")
-        if (
-            len(info) < 11
-            or info[2] != host.encode()
-            or b" ".join(info[5:-5]).removesuffix(b"\x000") != b"Compact C"
-        ):
-            raise DisplayError("Expected Compact C")
+        if len(info) < 11 or info[2] != host.encode():
+            raise DisplayError("Invalid discovery response")
         mac = info[-1]
         if not re.fullmatch(rb"[A-Fa-f0-9:-]{12,17}", mac):
             raise DisplayError("Invalid device identity")
+        label = b" ".join(info[5:-5]).removesuffix(b"\x000")
+        if label != b"Compact C":
+            if (
+                not label
+                or info[1] != b"1"
+                or not re.fullmatch(
+                    rb"(?:[a-fA-F0-9]{12}|[a-fA-F0-9]{2}(?:[:-][a-fA-F0-9]{2}){5})", mac
+                )
+            ):
+                raise DisplayError("Invalid discovery response")
+            raise UnsupportedController(label, info[-3:-1])
         port = (await query(mac + b" 6 A R DISP Port"))[2]
         if not port.isdigit() or not 1024 <= int(port) <= 65535:
             raise DisplayError("S-Touch unavailable")

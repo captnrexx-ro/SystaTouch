@@ -1,5 +1,9 @@
 # Änderungen
 
+## 0.10.1
+
+- Die Einrichtung unterscheidet SystaComfort II, unbekannte Regler und Verbindungsfehler. Für nicht unterstützte Geräte gibt es eine kopierbare JSON-Geräteinfo und einen freiwilligen GitHub-Link. Nur Compact C erhält Displayzugriff.
+
 ## 0.10.0
 
 - Kesseldiagnose auf Abruf mit vier Sensoren, Start- und Endetaste sowie Anzeige der verbleibenden Sitzung im virtuellen Display.

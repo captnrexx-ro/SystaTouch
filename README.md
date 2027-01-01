@@ -4,6 +4,8 @@
 
 [English instructions](README.en.md)
 
+**0.10.1 · Geräteerkennung** – Nur Compact C wird eingerichtet. Erkennt SystaTouch einen SystaComfort II oder einen unbekannten Regler, endet die Prüfung vor dem Displayzugriff. Du kannst die anonymisierte Geräteinfo kopieren und [dein Modell melden](https://github.com/captnrexx-ro/SystaTouch/issues/new?template=regler.md). Die Erkennung des SystaComfort II wurde bisher simuliert.
+
 SystaTouch liest den Paradigma Compact C über das lokale Netzwerk aus. Die Integration bringt ein virtuelles Display, einen Menübaum und ein Beispieldashboard mit. Ein zusätzlicher Server oder ein Cloud-Konto ist dafür nicht erforderlich.
 
 **0.10.0** ergänzt die Kesseldiagnose auf Abruf. Im Fachhandwerker-Modus erfasst die Taste „Kesseldiagnose lesen“ Nachlauf, minimale Laufzeit, Kesseltyp und die aktuelle Anforderung mit Zeitstempel. Die Rolle bleibt bis zum Beenden oder 60 Minuten ohne Bedienung aktiv. Zwischen den Abrufen bleibt das Display frei.
@@ -12,7 +14,7 @@ SystaTouch liest den Paradigma Compact C über das lokale Netzwerk aus. Die Inte
 
 ## 🚀 Demnächst
 
-Wir testen die folgenden Funktionen bereits im Alltag an einem Paradigma Compact C. Die aktuelle stabile Version ist **0.10.0**.
+Wir testen die folgenden Funktionen bereits im Alltag an einem Paradigma Compact C. Die aktuelle stabile Version ist **0.10.1**.
 
 ### 0.11.0 – Störungen erkennen und melden
 

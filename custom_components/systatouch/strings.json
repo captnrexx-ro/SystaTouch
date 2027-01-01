@@ -1,6 +1,14 @@
 {
   "config": {
     "step": {
+      "systacomfort_ii": {
+        "title": "SystaComfort II detected",
+        "description": "SystaTouch currently supports Compact C only. Setup stopped before accessing the display. Submit to enter a different address.\n\nAnonymous device information to copy (network discovery versions)\n\n```json\n{report}\n```\n\n[Prepare a GitHub issue]({issue}). Opening the link sends the displayed data to GitHub. The issue becomes public only when submitted."
+      },
+      "unknown_controller": {
+        "title": "Unknown controller responded",
+        "description": "SystaTouch currently supports Compact C only. Setup stopped before accessing the display. Submit to enter a different address.\n\nAnonymous device information to copy (network discovery versions)\n\n```json\n{report}\n```\n\n[Prepare a GitHub issue]({issue}). Opening the link sends the displayed data to GitHub. The issue becomes public only when submitted."
+      },
       "user": {
         "title": "SystaTouch",
         "description": "Local Compact C with German display. Each reading occupies S-Touch for about one minute.",

@@ -1,6 +1,14 @@
 {
   "config": {
     "step": {
+      "systacomfort_ii": {
+        "title": "SystaComfort II erkannt",
+        "description": "SystaTouch unterstützt derzeit nur Compact C. Die Einrichtung wurde vor dem Displayzugriff gestoppt. Bestätige, um eine andere Adresse einzugeben.\n\nAnonymisierte Geräteinfo zum Kopieren (Versionen aus der Netzwerkerkennung)\n\n```json\n{report}\n```\n\n[GitHub-Meldung vorbereiten]({issue}). Beim Öffnen erhält GitHub die angezeigten Daten. Erst nach dem Absenden wird die Meldung öffentlich."
+      },
+      "unknown_controller": {
+        "title": "Unbekannter Regler antwortet",
+        "description": "SystaTouch unterstützt derzeit nur Compact C. Die Einrichtung wurde vor dem Displayzugriff gestoppt. Bestätige, um eine andere Adresse einzugeben.\n\nAnonymisierte Geräteinfo zum Kopieren (Versionen aus der Netzwerkerkennung)\n\n```json\n{report}\n```\n\n[GitHub-Meldung vorbereiten]({issue}). Beim Öffnen erhält GitHub die angezeigten Daten. Erst nach dem Absenden wird die Meldung öffentlich."
+      },
       "user": {
         "title": "SystaTouch",
         "description": "Lokale Abfrage des Compact C mit deutschem Display. S-Touch ist bei jeder Ablesung ungefähr eine Minute belegt.",

@@ -1,5 +1,13 @@
 # SystaTouch im Detail
 
+## Regler erkennen
+
+Die [S-Touch-App von Paradigma](https://www.paradigma.de/produkte/regelungen-2/s-touch-app-2/) unterstützt Compact C und SystaComfort II ab Version 1.20. Diese Home-Assistant-Integration bedient derzeit nur Compact C mit deutschem Display.
+
+Bei einer passenden Antwort eines anderen Reglers stoppt die Einrichtung vor der Abfrage von Displayport und Sitzungsdaten. Bestätige den Hinweis für eine neue Adresse oder schließe den Dialog. Bei fehlender oder ungültiger Antwort prüfe IP und Netzwerk.
+
+Die JSON-Geräteinfo kannst du als Text kopieren. Sie enthält die Modellkategorie und zwei Versionsfelder aus der Geräteantwort. Diese belegen keine bestimmte Reglersoftware. Fehlende oder unerwartet formatierte Versionen erscheinen als `null`. Der GitHub-Link übermittelt diese Angaben beim Öffnen an GitHub. Prüfe den Entwurf und ergänze bei Bedarf den Modellnamen vom Display. Erst das Absenden veröffentlicht ihn.
+
 Ab Version 0.4.0 läuft jede Sensorabfrage in einem eigenen, kurzlebigen Thread mit eigener asyncio-Ereignisschleife. Die Messung endet mit dem Schließen der Sitzung. Die Ablesezeit wird dort erfasst, auch wenn Home Assistant den Messwert erst später übernimmt. Zeitplan, Sensoren und Wiederholungen bleiben in Home Assistant. Die Option „Erweiterte Diagnose“ aktiviert zusätzlich die getrennte Zeitmessung beider Ereignisschleifen. Neue Einstellungen oder Dienste sind dafür nicht erforderlich.
 
 Seit Version 0.3.2 prüft SystaTouch bei aktivem Sequenzmodus die Befehlsnummern wie SystaPi 3.1. Die Prüfung funktioniert auch bei ausgeschalteter Diagnose. Bei verworfenen Befehlen setzt der Leser im selben Antworttelegramm keine virtuelle Taste.
