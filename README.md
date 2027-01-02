@@ -2,7 +2,7 @@
 
 [![Tests](https://github.com/captnrexx-ro/SystaTouch/actions/workflows/checks.yml/badge.svg)](https://github.com/captnrexx-ro/SystaTouch/actions/workflows/checks.yml)
 
-[English instructions](README.en.md)
+**Deutsch** · [English](README.en.md) · [Italiano](README.it.md) · [Nederlands](README.nl.md) · [Polski](README.pl.md) · [Français](README.fr.md) · [Español](README.es.md)
 
 **0.10.1 · Geräteerkennung** – Nur Compact C wird eingerichtet. Erkennt SystaTouch einen SystaComfort II oder einen unbekannten Regler, endet die Prüfung vor dem Displayzugriff. Du kannst die anonymisierte Geräteinfo kopieren und [dein Modell melden](https://github.com/captnrexx-ro/SystaTouch/issues/new?template=regler.md). Die Erkennung des SystaComfort II wurde bisher simuliert.
 
@@ -14,7 +14,7 @@ SystaTouch liest den Paradigma Compact C über das lokale Netzwerk aus. Die Inte
 
 ## 🚀 Demnächst
 
-Wir testen die folgenden Funktionen bereits im Alltag an einem Paradigma Compact C. Die aktuelle stabile Version ist **0.10.1**.
+Wir testen 0.11.0 und 0.12.0 bereits im Alltag an einem Paradigma Compact C. Die aktuelle stabile Version ist **0.10.1**.
 
 ### 0.11.0 – Störungen erkennen und melden
 
@@ -27,6 +27,15 @@ Wir testen die folgenden Funktionen bereits im Alltag an einem Paradigma Compact
 - Einstellungen automatisch oder auf Knopfdruck sichern und zwei Stände vor und nach einer Wartung vergleichen.
 - Anlagen-, Wartungs- und Änderungsprotokolle für den Fachbetrieb drucken oder als PDF speichern.
 - Betriebsstunden und Kesselstarts über den gewählten Zeitraum auswerten und die Daten als JSON oder CSV exportieren.
+
+### 0.13.0 – Messwerte ohne Displayzugriff
+
+Ein separater Prototyp liest Messwerte über UDP 7260. Wir prüfen im Langzeittest, welche Werte sich zuverlässig zuordnen lassen und wie die Abfrage parallel zum virtuellen Display läuft.
+
+### 0.14.0 und 0.15.0 – In Planung
+
+- **0.14.0** soll Messwerte und Einstellungen auf Plausibilität prüfen. Wir untersuchen außerdem, wie sich Abweichungen der Regleruhr erkennen und auf Wunsch korrigieren lassen.
+- **0.15.0** soll die Erkennung fremdsprachiger Displayseiten vorbereiten. Dafür vergleichen wir die tatsächlichen Beschriftungen mit den Handbüchern. Für die stabile Version bleibt Deutsch am Regler erforderlich.
 
 **Solarthermie, Pelletkessel oder eine andere Reglerkonfiguration im Einsatz?** Hilf uns, weitere Anlagen zu unterstützen. [Melde uns eine Menüseite](https://github.com/captnrexx-ro/SystaTouch/issues/new?template=menue.md) mit Reglermodell, Softwareversion und den Werten, die du auslesen möchtest. Bitte lass persönliche Daten und Zugangscodes weg.
 

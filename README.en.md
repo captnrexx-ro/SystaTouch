@@ -1,6 +1,6 @@
 # SystaTouch for Home Assistant
 
-[Deutsch](README.md)
+[Deutsch](README.md) · **English** · [Italiano](README.it.md) · [Nederlands](README.nl.md) · [Polski](README.pl.md) · [Français](README.fr.md) · [Español](README.es.md)
 
 **0.10.1 · Controller discovery** – Setup continues only for Compact C. If SystaTouch detects a SystaComfort II or an unknown controller, it stops before accessing the display. You can copy the anonymous device report and [report your model](https://github.com/captnrexx-ro/SystaTouch/issues/new?template=regler.md). SystaComfort II discovery has only been tested with simulated replies.
 
@@ -10,7 +10,7 @@ SystaTouch reads a Paradigma Compact C heating controller directly over the loca
 
 ## 🚀 Coming soon
 
-We're testing these features on a Paradigma Compact C in daily use. The current stable release is **0.10.1**.
+We're testing 0.11.0 and 0.12.0 on a Paradigma Compact C in daily use. The current stable release is **0.10.1**.
 
 ### 0.11.0 – Fault monitoring and notifications
 
@@ -23,6 +23,15 @@ We're testing these features on a Paradigma Compact C in daily use. The current 
 - Save settings automatically or on demand and compare two snapshots taken before and after a service visit.
 - Print a system overview, a maintenance worksheet or a change report for your technician, or save them as PDFs. Reports are in German.
 - Review operating hours and boiler starts over the selected period and export the data as JSON or CSV.
+
+### 0.13.0 – Measurements without display access
+
+A separate prototype reads measurements over UDP 7260. We are testing which readings we can identify reliably and how data collection works alongside the virtual display.
+
+### 0.14.0 and 0.15.0 – Planned work
+
+- **0.14.0** will focus on checking readings and settings for inconsistencies. We are also investigating how to detect clock drift and offer optional clock synchronization.
+- **0.15.0** will lay the groundwork for recognizing display pages in other languages. We plan to compare actual labels with the manuals. The stable release still requires German on the controller.
 
 **Using solar thermal collectors, a pellet boiler or a different controller configuration?** Help us support more systems. [Tell us about a menu page](https://github.com/captnrexx-ro/SystaTouch/issues/new?template=menue.md) and include your controller model, software version and the values you'd like to read. Please leave out personal details and access codes.
 
