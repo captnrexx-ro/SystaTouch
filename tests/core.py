@@ -304,7 +304,7 @@ async def run(folder):
                 assert form["type"] == "form", form
                 fields = convert(form["data_schema"])
                 assert {f["name"]: f["default"] for f in fields} == dict(
-                    component.DEFAULTS, installer_enabled=False
+                    component.DEFAULTS, installer_enabled=False, fault_setup=False
                 )
                 invalid = dict(component.DEFAULTS, boiler_minutes=120, full_hours=1)
                 form = await options_flow.async_configure(form["flow_id"], invalid)

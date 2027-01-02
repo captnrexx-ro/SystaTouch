@@ -53,12 +53,18 @@ class RouteTests(unittest.IsolatedAsyncioTestCase):
                 screen.buttons[19] = (102, 210, 143, 237)
             if move.auth:
                 screen.buttons[4] = (102, 210, 143, 237)
-            if move.labels is i.BOILER_MENU:
+            if move.labels is i.BOILER_MENU or move.labels is i.CIRCUIT_MENU:
                 screen.buttons = {k: i.BUTTONS[k] for k in (21, 22, 1)}
                 if move.key == 22:
                     screen.buttons[19] = (102, 210, 143, 237)
                     if move.y == 87:
                         screen.buttons[20] = (170, 210, 211, 237)
+            if move.field in i.CIRCUIT_FIELDS:
+                screen.buttons = {
+                    k: i.BUTTONS[k] for k in (1, 5) if k == 1 or move.key == 5
+                }
+                screen.labels = move.labels.copy()
+                screen.labels[300, 134] = "Heizbetrieb" if move.key == 5 else "100 %"
             if move.field in i.BOILER_FIELDS:
                 page = next(pages)
                 screen.labels = {(x, y): v for x, y, v in page["labels"]}
@@ -106,7 +112,7 @@ class RouteTests(unittest.IsolatedAsyncioTestCase):
                 self.assertEqual(set(screen.data), set(i.HEATING_KEYS + i.BOILER_KEYS))
                 self.assertEqual(
                     [screen.data[k] for k in i.BOILER_KEYS],
-                    [1, 5, "Gasbrennwert Modula NT/III", demand],
+                    [1, 5, "Gasbrennwert Modula NT/III", demand, "Heizbetrieb", 100],
                 )
                 self.assertEqual(
                     keys[keys.index(37) :][:11], [37, 17, 21, 22, 5, 5, 1, 21, 22, 1, 1]
@@ -126,6 +132,24 @@ class RouteTests(unittest.IsolatedAsyncioTestCase):
             result = await i.read("test", "identity", "0004", AsyncMock(), boiler=True)
         self.assertEqual(set(result), set(i.BOILER_KEYS) | {"sampled_at"})
         self.assertEqual(result["boiler_demand"], "Ein Heizung")
+
+    def test_circuit_read_only(self):
+        for index, value, extra in [
+            (0, "Fremdstatus", ()),
+            (0, "Heizbetrieb", (23,)),
+            (1, "101 %", ()),
+            (1, "-1 %", ()),
+            (1, "50", ()),
+            (1, "50 %", (3, 4, 25, 26)),
+        ]:
+            s = i.InstallerScreen("0001", boiler=True)
+            s.stage = "menu"
+            s.deadline = 10
+            s.move = list(i.circuit_route())[index + 2]
+            s.labels = s.move.labels | {(300, 134): value}
+            s.buttons = {k: i.BUTTONS[k] for k in (1, 5, *extra)}
+            self.assertEqual(s._navigate(1), p._NO_TOUCH)
+            self.assertNotIn(s.move.field[0], s.data)
 
     def test_boiler_rejects_unconfirmed_pages(self):
         s = i.InstallerScreen("0001", boiler=True)

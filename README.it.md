@@ -4,17 +4,18 @@
 
 SystaTouch legge i dati del regolatore Paradigma Compact C sulla rete locale e offre un display virtuale con una mappa dei menu. Non servono un server aggiuntivo o un account cloud.
 
-**Compatibilità della versione 0.10.1** · I test sono stati eseguiti con Compact C 2.20 e **display in tedesco**. Il lettore riconosce le pagine dalle diciture tedesche. L'interfaccia di Home Assistant può essere in inglese. Se rileva un SystaComfort II o un regolatore sconosciuto, la configurazione si interrompe prima di accedere al display. Il rilevamento di SystaComfort II è stato simulato. Puoi [segnalare il modello](https://github.com/captnrexx-ro/SystaTouch/issues/new?template=regler.md) con i dati anonimi della configurazione.
+**Compatibilità della versione 0.11.0** · I test sono stati eseguiti con Compact C 2.20 e **display in tedesco**. Il lettore riconosce le pagine dalle diciture tedesche. L'interfaccia di Home Assistant può essere in inglese. Se rileva un SystaComfort II o un regolatore sconosciuto, la configurazione si interrompe prima di accedere al display. Il rilevamento di SystaComfort II è stato simulato. Puoi [segnalare il modello](https://github.com/captnrexx-ro/SystaTouch/issues/new?template=regler.md) con i dati anonimi della configurazione.
 
 ## Funzioni disponibili
 
 - Leggi pressione, temperature di mandata e ritorno, ore di funzionamento e numero di avviamenti della caldaia. Controlla circuito di riscaldamento, temperatura esterna, acqua calda, ricircolo e stato del sistema.
 - Consulta sul display virtuale i tre programmi di riscaldamento e quelli per acqua calda e ricircolo. La schermata della scheda SD mostra solo lo stato.
 - In modalità installatore puoi leggere altri undici parametri e richiedere la diagnostica della caldaia. La richiesta istantanea non misura il tempo effettivo di funzionamento del bruciatore. A ogni lettura il display viene liberato e per la successiva serve una nuova autenticazione con il codice salvato. Il ruolo principale termina alla chiusura della diagnosi o dopo 60 minuti di inattività.
+- **0.11.0** — Guasti delle sonde e della caldaia, notifiche facoltative, controllo su variazione del codice Modbus e comando della pompa del circuito in percentuale.
 
 ## In sviluppo
 
-- **0.11.0 e 0.12.0 · In prova** — Guasti delle sonde e della caldaia, notifiche facoltative, controllo su variazione del codice Modbus e comando della pompa del circuito in percentuale. Confronto delle impostazioni prima e dopo la manutenzione, tre rapporti stampabili ed esportazione JSON/CSV. I rapporti e i suggerimenti per Modula NT sono in tedesco.
+- **0.12.0** — Confronto delle impostazioni prima e dopo la manutenzione, tre rapporti stampabili ed esportazione JSON/CSV. I rapporti e i suggerimenti per Modula NT sono in tedesco.
 - **0.13.0 · Prototipo** — Lettura delle misure via UDP 7260 senza occupare il display.
 - **0.14.0 e 0.15.0 · In programma** — Verifica della plausibilità, studio della sincronizzazione facoltativa dell'orologio e confronto dei testi del display in più lingue.
 

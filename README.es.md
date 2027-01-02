@@ -4,17 +4,18 @@
 
 SystaTouch lee los datos del regulador Paradigma Compact C a través de la red local. Incluye una pantalla virtual y un mapa de los menús. No requiere un servidor adicional ni una cuenta en la nube.
 
-**Compatibilidad de la versión 0.10.1** · Las pruebas se realizaron con un Compact C 2.20 **con la pantalla en alemán**. La integración identifica las páginas por sus textos en alemán. Home Assistant puede estar en inglés. Si se detecta un SystaComfort II o un regulador desconocido, la configuración se detiene antes de acceder a la pantalla. La detección del SystaComfort II solo se ha probado mediante simulación. Puedes [comunicar tu modelo](https://github.com/captnrexx-ro/SystaTouch/issues/new?template=regler.md) con los datos anónimos de la configuración.
+**Compatibilidad de la versión 0.11.0** · Las pruebas se realizaron con un Compact C 2.20 **con la pantalla en alemán**. La integración identifica las páginas por sus textos en alemán. Home Assistant puede estar en inglés. Si se detecta un SystaComfort II o un regulador desconocido, la configuración se detiene antes de acceder a la pantalla. La detección del SystaComfort II solo se ha probado mediante simulación. Puedes [comunicar tu modelo](https://github.com/captnrexx-ro/SystaTouch/issues/new?template=regler.md) con los datos anónimos de la configuración.
 
 ## Funciones disponibles
 
 - Consulta la presión de la caldera, las temperaturas de ida y retorno, las horas de funcionamiento y los arranques. Comprueba el circuito de calefacción, la temperatura exterior, el agua caliente sanitaria, la recirculación y el estado del sistema.
 - Explora la pantalla virtual y consulta los tres programas de calefacción y los horarios de agua caliente y recirculación. De la tarjeta SD solo se muestra el estado.
 - En modo instalador puedes leer once parámetros adicionales y solicitar un diagnóstico de la caldera. La demanda instantánea no permite calcular el tiempo real de funcionamiento del quemador. Cada lectura libera la pantalla y la siguiente requiere una nueva autenticación con el código guardado. El panel conserva la función de mando principal hasta que cierres el diagnóstico o transcurran 60 minutos de inactividad.
+- **0.11.0** — Detección de fallos de sondas y caldera, avisos opcionales, comprobación al cambiar el código de fallo Modbus y señal de control de la bomba en porcentaje.
 
 ## En desarrollo
 
-- **0.11.0 y 0.12.0 · En pruebas** — Detección de fallos de sondas y caldera, avisos opcionales, comprobación al cambiar el código de fallo Modbus y señal de control de la bomba en porcentaje. Comparación de ajustes antes y después del mantenimiento, tres informes imprimibles y exportación JSON/CSV. Los informes y las sugerencias para la Modula NT están en alemán.
+- **0.12.0** — Comparación de ajustes antes y después del mantenimiento, tres informes imprimibles y exportación JSON/CSV. Los informes y las sugerencias para la Modula NT están en alemán.
 - **0.13.0 · Prototipo** — Lectura de mediciones por UDP 7260 sin ocupar la pantalla.
 - **0.14.0 y 0.15.0 · En estudio** — Comprobación de la coherencia de las mediciones, sincronización opcional del reloj y comparación de textos de la pantalla en varios idiomas.
 

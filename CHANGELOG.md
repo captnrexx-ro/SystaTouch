@@ -1,5 +1,12 @@
 # Änderungen
 
+## 0.11.0
+
+- Fühler- und Kesselstörungen getrennt verfolgen. Unvollständige Abfragen erhalten den zuletzt bestätigten Stand.
+- Gezielte Abfrage per Modbus-Störcode oder Intervall, optionaler Versand über Home Assistant und Ereignisse für eigene Automationen.
+- Prüfhinweise für bekannte Fehler bei passendem Modula-NT-Profil. Unbekannte Codes bleiben im Original erhalten.
+- Zwei weitere Werte bei der manuellen Kesseldiagnose. Heizkreisstatus und PHK-Ansteuerung erscheinen im virtuellen Display und in der Dashboardvorlage.
+
 ## 0.10.1
 
 - Die Einrichtung unterscheidet SystaComfort II, unbekannte Regler und Verbindungsfehler. Für nicht unterstützte Geräte gibt es eine kopierbare JSON-Geräteinfo und einen freiwilligen GitHub-Link. Nur Compact C erhält Displayzugriff.

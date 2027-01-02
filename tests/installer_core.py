@@ -127,13 +127,13 @@ async def run(folder):
             }
             ids = {r.entity_id for r in registry}
             assert refs <= ids, refs - ids
-            assert len(ids) == 52
+            assert len(ids) == 54
             assert (
                 hass.states.get("sensor.systatouch_anlagendaten_status").state
                 == "complete"
             )
             print(
-                "OK verified, reloaded, 52 entities, dashboard and diagnostics",
+                "OK verified, reloaded, 54 entities, dashboard and diagnostics",
                 access.data,
             )
             if not LIVE:
@@ -143,7 +143,14 @@ async def run(folder):
                 sample = dict(
                     zip(
                         installer.BOILER_KEYS,
-                        [1, 5, "Gasbrennwert Modula NT/III", "Ein Heizung"],
+                        [
+                            1,
+                            5,
+                            "Gasbrennwert Modula NT/III",
+                            "Ein Heizung",
+                            "Heizbetrieb",
+                            100,
+                        ],
                         strict=True,
                     )
                 )
@@ -179,6 +186,16 @@ async def run(folder):
                 assert hass.states.get(demand).state == "Ein Heizung"
                 stamp = hass.states.get(demand).attributes["sampled_at"]
                 assert stamp == sample["sampled_at"]
+                assert (
+                    hass.states.get("sensor.systatouch_letzter_heizkreisstatus").state
+                    == "Heizbetrieb"
+                )
+                assert (
+                    hass.states.get(
+                        "sensor.systatouch_letzte_pumpenansteuerung_phk"
+                    ).state
+                    == "100"
+                )
                 assert access.expires and read.await_args.kwargs["hold"]
                 assert not read.await_args.kwargs["resume"]
                 with patch.object(installer, "restore") as restore:

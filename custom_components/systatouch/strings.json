@@ -185,6 +185,12 @@
       },
       "boiler_demand": {
         "name": "Last boiler demand"
+      },
+      "circuit_status": {
+        "name": "Last heating circuit status"
+      },
+      "pump_phk": {
+        "name": "Last pump command PHK"
       }
     },
     "button": {
@@ -212,7 +218,8 @@
           "page_timeout_s": "Menu page timeout (seconds, 4–30)",
           "diagnostic_mode": "Extended diagnostics",
           "installer_enabled": "Installer mode (read installation data)",
-          "adjust": "Change one heating setting once (discard other edits)"
+          "adjust": "Change one heating setting once (discard other edits)",
+          "fault_setup": "Configure fault monitoring (discard other edits)"
         }
       },
       "installer": {
@@ -235,6 +242,19 @@
         "description": "{version_notice}Change **{field}** from {old} {unit} to **{target} {unit}**? Confirm within two minutes. Keep the display free.",
         "data": {
           "confirm": "Save this value on the controller"
+        }
+      },
+      "faults": {
+        "title": "Fault monitoring",
+        "description": "Optional. Modbus code changes trigger a display read. Select a configured notify entity for email. Leave empty to disable delivery. Messages are in German.",
+        "data": {
+          "source": "Paradigma Modbus controller error code",
+          "notify": "Notification target",
+          "interval": "Extra check in minutes (0 off, 15–1440)",
+          "remind": "Reminder hours (0 off, max. 168)",
+          "nt": "Boiler is a Modula NT per TH-2287",
+          "recovery": "Send per-channel recovery messages",
+          "measurements": "Include last boiler readings"
         }
       }
     },

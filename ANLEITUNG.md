@@ -12,9 +12,26 @@ Ab Version 0.4.0 läuft jede Sensorabfrage in einem eigenen, kurzlebigen Thread 
 
 Seit Version 0.3.2 prüft SystaTouch bei aktivem Sequenzmodus die Befehlsnummern wie SystaPi 3.1. Die Prüfung funktioniert auch bei ausgeschalteter Diagnose. Bei verworfenen Befehlen setzt der Leser im selben Antworttelegramm keine virtuelle Taste.
 
+## Störungsüberwachung
+
+Ab 0.11.0 wertet SystaTouch bei erfolgreicher Systemabfrage zum Start und bei vollständigen Vollabfragen die Anzeigen „Störung Fühler“ und „Störung Kessel“ aus. Dazu ist keine Fachhandwerkerfreigabe erforderlich.
+
+Unter **Konfigurieren → Störungsüberwachung konfigurieren** öffnet sich ein eigenes Formular. Andere Änderungen auf der ersten Seite bitte zuvor getrennt speichern.
+
+- **Modbus** ist optional. Wähle den Sensor „Störcode Heizungsregler“ von Paradigma. Ein neuer numerischer Code oder die Rückkehr zu `no_error` bzw. `0` stößt eine Displayabfrage an. Ein bereits aktiver Code beim Start löst ebenfalls eine Prüfung aus. Unbekannte, wiederhergestellte und nicht verfügbare Zustände werden ignoriert. Der Sensor kann andere Störungen erfassen als der Kessel. Kurze Störungen zwischen zwei Ablesungen können unentdeckt bleiben.
+- **Zusatzabfrage** ermöglicht eine unabhängige Kontrolle alle 15 bis 1440 Minuten. 0 schaltet den Timer aus. Beide Auslöser lassen sich kombinieren. Die Anzeige bleibt während einer Abfrage kurz belegt. Im Einzeltest dauerte eine Abfrage rund 19 Sekunden. Bedienung, Diagnose und reguläre Messungen haben Vorrang. Zusatzabfragen starten frühestens 60 Sekunden auseinander. Bei unvollständiger Antwort, belegtem Display oder Zeitüberschreitung folgt ein weiterer Versuch nach frühestens zwei Minuten.
+- **Modula NT** nur bei passendem Kessel und passender Anleitung TH-2287 aktivieren. Dann erhalten bekannte Kesselcodes wie `E:34` oder `E34` eine Erklärung, einen Prüfhinweis für den Fachbetrieb und die Fundstelle. Reine Ziffern im Kesselfeld bleiben unzugeordnet. Fühlercode 10 wird gemäß Compact C TH-2884 S. 60 separat ausgewertet. Unbekannte Codes bleiben im Original erhalten. Keine automatische Entriegelung oder Änderung von Parametern.
+- **Benachrichtigungsziel** leer lassen oder eine vorhandene notify-Entität wählen, etwa für E-Mail. Der Versand läuft über `notify.send_message`. Zugangsdaten und Empfänger verwaltet der jeweilige Dienst. Versandfehler erscheinen im HA-Protokoll. Eine Zustellbestätigung gibt es nicht. Optional lassen sich Entwarnungen je Feld und die letzten Kesselwerte mit Ablesezeit ergänzen. Erinnerungen erfolgen erst bei der nächsten bestätigten Beobachtung nach 1 bis 168 Stunden. 0 deaktiviert sie.
+
+Für eigene Automationen oder ältere Maildienste steht das Ereignis `systatouch_fault` bereit. Das Feld `kind` enthält `started`, `changed`, `reminder` oder `cleared`. Weitere Felder sind `entry_id`, `field`, `code`, `observed`, `title` und `message`. Bei eigener Versandautomation das direkte Ziel leer lassen, um doppelte Nachrichten zu vermeiden. Die Meldungstexte sind deutsch.
+
+Die beiden Sensoren zeigen über `checked_at` die letzte bestätigte Ablesung und über `history` den jeweiligen Verlauf. Gespeichert werden aktive Fälle und insgesamt die letzten 20 abgeschlossenen Fälle. Die Dauer misst den Zeitraum zwischen Beobachtungen. Ein neuer Code im selben Feld beendet den vorherigen Fall. Erst ein vollständig gelesenes Paar mit dem jeweiligen Freizeichen (`--` beim Fühler, `----` beim Kessel) beendet einen Fall mit Entwarnung. Eine unterbrochene Abfrage löst keine Entwarnung aus.
+
 ## Kesseldiagnose ab 0.10.0
 
-Im Fachhandwerker-Modus **Diagnose starten** am virtuellen Display oder **Kesseldiagnose lesen** im Dashboard drücken. Bei Bedarf wechselt SystaTouch einmal von Heizkreis auf Hauptbedienteil. **Aktualisieren** oder ein erneuter Druck auf die Lesetaste liest die vier Werte erneut. Zwischen den Abrufen bleibt das Display frei. Es gibt keine zusätzlichen automatischen Messungen.
+Im Fachhandwerker-Modus **Diagnose starten** am virtuellen Display oder **Kesseldiagnose lesen** im Dashboard drücken. Bei Bedarf wechselt SystaTouch einmal von Heizkreis auf Hauptbedienteil. **Aktualisieren** oder ein erneuter Druck auf die Lesetaste liest die Werte erneut. Zwischen den Abrufen bleibt das Display frei. Es gibt keine zusätzlichen automatischen Messungen.
+
+Ab 0.11.0 liest dieselbe Sitzung unter **Heizkreis → Kontrolle** den Status und die Pumpenansteuerung PHK in Prozent. Die Anzeige beschreibt die letzte Diagnose. Die Prozentzahl gibt weder Drehzahl noch Volumenstrom an. Bei unbekannten Seiten oder sichtbaren Einstelltasten bricht die Abfrage ab. Der letzte vollständige Datensatz bleibt mit seinem Zeitstempel erhalten.
 
 **Kesseldiagnose beenden** stellt die ursprüngliche Rolle wieder her. Ein bereits aktives Hauptbedienteil bleibt aktiv. Auch das Schließen des Browsers lässt die Sitzung bis zum Ablauf weiterlaufen. Nach 60 Minuten ohne manuelle Diagnoseabfrage oder bestätigte Navigation am virtuellen Display endet sie automatisch. Automatische Abfragen verlängern die Sitzung nicht. Physische Tasten am Regler kann die Integration nicht erfassen. Bei belegtem Display wartet die Rückstellung auf die laufende Abfrage.
 
@@ -22,9 +39,9 @@ Heizkreisänderungen sind während der Diagnose gesperrt. Eine fehlgeschlagene D
 
 **Wie häufig wechselt die Rolle?** Die normale Kesselabfrage und die Vollabfrage wechseln die Rolle nie. Die freigeschaltete Anlagendatenabfrage wechselt im Normalbetrieb einmal pro 24 Stunden hin und zurück. Manuell ausgelöste Abfragen und Wiederholungen können weitere Wechsel auslösen. Jede erfolgreiche Heizkreisänderung umfasst drei Sitzungen mit jeweils eigener Rollenprüfung. Bei bereits aktivem Hauptbedienteil entfällt der Wechsel.
 
-Am Compact C V2.20 dauerte der erste Abruf 59 Sekunden und der zweite 56 Sekunden. Nach fünf Sekunden Verbindungspause blieb das Hauptbedienteil aktiv. Der Regler verlangte bei beiden Abrufen den Fachhandwerkercode. Die Integration gibt ihn automatisch ein. Die Rückstellung über eine eigene Verbindung dauerte rund 22 Sekunden. Der Regler zeigte „Ein Heizung“. „Ein Warmwasser“ und „Aus“ wurden in Simulationen geprüft. Der normale Schnellzugriff zeigte nur „Ein“. In der Rolle Heizkreis war im Kesselmenü nur „Zähler“ sichtbar.
+Mit der ursprünglichen Kesseldiagnose ohne Heizkreiskontrolle am Compact C V2.20 dauerte der erste Abruf 59 Sekunden und der zweite 56 Sekunden. Nach fünf Sekunden Verbindungspause blieb das Hauptbedienteil aktiv. Der Regler verlangte bei beiden Abrufen den Fachhandwerkercode. Die Integration gibt ihn automatisch ein. Die Rückstellung über eine eigene Verbindung dauerte rund 22 Sekunden. Der Regler zeigte „Ein Heizung“. „Ein Warmwasser“ und „Aus“ wurden in Simulationen geprüft. Der normale Schnellzugriff zeigte nur „Ein“. In der Rolle Heizkreis war im Kesselmenü nur „Zähler“ sichtbar.
 
-Die Beta prüft die deutsche Menüfolge des Compact C mit der zweizeiligen Typanzeige „Gasbrennwert Modula NT/III“. Bei abweichenden Seiten bricht sie ab. Die Taste löst einen einzelnen Versuch aus. Bei einem belegten Display später erneut drücken.
+SystaTouch prüft die deutsche Menüfolge des Compact C mit der zweizeiligen Typanzeige „Gasbrennwert Modula NT/III“. Bei abweichenden Seiten bricht sie ab. Die Taste löst einen einzelnen Versuch aus. Bei einem belegten Display später erneut drücken.
 
 | Sensor | Bedeutung |
 |---|---|
@@ -32,10 +49,12 @@ Die Beta prüft die deutsche Menüfolge des Compact C mit der zweizeiligen Typan
 | Minimale Kessellaufzeit | Vorgabe für den Heizbetrieb in Minuten. Sie gilt laut Anleitung TH-2884 S. 37 nicht für die Speicherladung. |
 | Kesseltyp | Beide Zeilen der Typanzeige |
 | Letzte Kesselanforderung | „Ein Heizung“, „Ein Warmwasser“ oder „Aus“ zum Ablesezeitpunkt gemäß TH-2884 S. 44 |
+| Letzter Heizkreisstatus | Betriebszustand beim Abruf, beispielsweise „Heizbetrieb“ |
+| Letzte Pumpenansteuerung PHK | Ansteuerung der Heizkreispumpe in Prozent |
 
 Die Anforderung beschreibt, was der Regler beim Kessel anfordert. Ob der Brenner tatsächlich läuft, lässt sich daraus allein nicht ableiten. Einzelne Ablesungen eignen sich nicht zur Bestimmung von Ladezeiten. Der bisherige Kesselstatus wird weiterhin im normalen Messintervall aktualisiert.
 
-Alle vier Sensoren zeigen bis zur ersten erfolgreichen Diagnose „unbekannt“. Das Attribut `sampled_at` enthält den Zeitpunkt der Statusablesung, `read_status` den Stand des aktuellen Versuchs. Eine fehlgeschlagene Sitzung lässt die letzte vollständige Probe samt Zeitstempel stehen. Nach einem Neustart steht der Versuch auf `idle`. Die zuletzt gespeicherte Probe bleibt erhalten.
+Alle sechs Sensoren zeigen bis zur ersten erfolgreichen Diagnose „unbekannt“. Das Attribut `sampled_at` enthält den Zeitpunkt der Statusablesung, `read_status` den Stand des aktuellen Versuchs. Eine fehlgeschlagene Sitzung lässt die letzte vollständige Probe samt Zeitstempel stehen. Nach einem Neustart steht der Versuch auf `idle`. Die zuletzt gespeicherte Probe bleibt erhalten.
 
 ## Gestaffelter Start ab 0.9.0-beta.3
 

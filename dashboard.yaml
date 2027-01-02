@@ -160,6 +160,8 @@ views:
       - sensor.systatouch_nachlauf_kesselpumpe_oder_umschaltventil
       - sensor.systatouch_minimale_kessellaufzeit
       - sensor.systatouch_letzte_kesselanforderung
+      - sensor.systatouch_letzter_heizkreisstatus
+      - sensor.systatouch_letzte_pumpenansteuerung_phk
     - type: markdown
       content: >-
         {% set id = 'sensor.systatouch_letzte_kesselanforderung' %}

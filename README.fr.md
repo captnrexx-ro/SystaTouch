@@ -4,17 +4,18 @@
 
 SystaTouch communique avec le régulateur Paradigma Compact C sur le réseau local. Il propose un écran virtuel et une arborescence des menus, sans serveur supplémentaire ni compte en ligne.
 
-**Compatibilité de la version 0.10.1** · Les essais ont été réalisés sur un Compact C 2.20 **avec l’écran en allemand**. L’intégration identifie les pages à partir des libellés allemands. Home Assistant peut être en anglais. La configuration s’arrête avant tout accès à l’écran si elle détecte un SystaComfort II ou un régulateur inconnu. La détection du SystaComfort II a seulement été simulée. Vous pouvez [signaler votre modèle](https://github.com/captnrexx-ro/SystaTouch/issues/new?template=regler.md) en joignant les données anonymes de la configuration.
+**Compatibilité de la version 0.11.0** · Les essais ont été réalisés sur un Compact C 2.20 **avec l’écran en allemand**. L’intégration identifie les pages à partir des libellés allemands. Home Assistant peut être en anglais. La configuration s’arrête avant tout accès à l’écran si elle détecte un SystaComfort II ou un régulateur inconnu. La détection du SystaComfort II a seulement été simulée. Vous pouvez [signaler votre modèle](https://github.com/captnrexx-ro/SystaTouch/issues/new?template=regler.md) en joignant les données anonymes de la configuration.
 
 ## Fonctions disponibles
 
 - Suivez la pression, les températures de départ et de retour, les heures de marche et les démarrages de la chaudière. Consultez le circuit de chauffage, la température extérieure, l’eau chaude sanitaire, le bouclage et l’état du système.
 - Parcourez l’écran virtuel et consultez à la demande les trois programmes de chauffage ainsi que les horaires d’eau chaude et de bouclage. Seul l’état de la carte SD est accessible.
 - En mode installateur, consultez onze paramètres supplémentaires et lancez un diagnostic de la chaudière. La demande instantanée ne permet pas de déduire la durée de marche du brûleur. Chaque relevé libère l’écran. Le suivant demande une nouvelle authentification avec le code enregistré. Le rôle de commande principale reste actif jusqu’à la fermeture du diagnostic ou après 60 minutes d’inactivité.
+- **0.11.0** — Détection des défauts de sonde et de chaudière, notifications facultatives, contrôle déclenché par un changement du code Modbus et commande du circulateur en pourcentage.
 
 ## En préparation
 
-- **0.11.0 et 0.12.0 · Essais sur site** — Détection des défauts de sonde et de chaudière, notifications facultatives, contrôle déclenché par un changement du code Modbus et commande du circulateur en pourcentage. Comparaison avant et après entretien, trois rapports imprimables et export JSON/CSV. Les rapports et les conseils pour la Modula NT sont en allemand.
+- **0.12.0** — Comparaison avant et après entretien, trois rapports imprimables et export JSON/CSV. Les rapports et les conseils pour la Modula NT sont en allemand.
 - **0.13.0 · Prototype** — Lecture des mesures par UDP 7260 en laissant l’écran disponible.
 - **0.14.0 et 0.15.0 · À l’étude** — Contrôle de cohérence des mesures, synchronisation facultative de l’horloge et comparaison des libellés en plusieurs langues.
 

@@ -13,8 +13,10 @@ paths = [
     root / name
     for name in (
         "LICENSE",
-        "README.md",
-        "README.en.md",
+        *(
+            f"README{suffix}.md"
+            for suffix in ("", ".en", ".it", ".nl", ".pl", ".fr", ".es")
+        ),
         "docs/display.png",
         "docs/week.png",
         "dashboard.yaml",

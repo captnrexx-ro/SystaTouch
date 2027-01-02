@@ -9,6 +9,8 @@ from homeassistant import config_entries
 from homeassistant.const import CONF_HOST
 from homeassistant.core import callback
 from homeassistant.helpers.selector import (
+    EntitySelector,
+    EntitySelectorConfig,
     TextSelector,
     TextSelectorConfig,
     TextSelectorType,
@@ -88,6 +90,8 @@ class SystaOptionsFlow(config_entries.OptionsFlowWithReload):
         errors = {}
         values = DEFAULTS | dict(self.config_entry.options)
         if user_input is not None:
+            if user_input.get("fault_setup"):
+                return await self.async_step_faults()
             if user_input.get("adjust"):
                 access = self.config_entry.runtime_data.access
                 if (
@@ -97,7 +101,13 @@ class SystaOptionsFlow(config_entries.OptionsFlowWithReload):
                 ):
                     return self.async_abort(reason="blocked")
                 return await self.async_step_adjust()
-            values.update({k: v for k, v in user_input.items() if k != "adjust"})
+            values.update(
+                {
+                    k: v
+                    for k, v in user_input.items()
+                    if k not in ("adjust", "fault_setup")
+                }
+            )
             if values["full_hours"] * 60 < values["boiler_minutes"]:
                 errors["full_hours"] = "interval_order"
             else:
@@ -126,11 +136,36 @@ class SystaOptionsFlow(config_entries.OptionsFlowWithReload):
                 "installer_enabled", default=values.get("installer_enabled", False)
             )
         ] = bool
+        fields[vol.Optional("fault_setup", default=False)] = bool
         if self.config_entry.options.get("installer_enabled"):
             fields[vol.Optional("adjust", default=False)] = bool
         return self.async_show_form(
             step_id="init", data_schema=vol.Schema(fields), errors=errors
         )
+
+    async def async_step_faults(self, user_input=None):
+        values = dict(self.config_entry.options)
+        cfg = values.get("fault_monitor", {})
+        if user_input is not None:
+            values["fault_monitor"] = dict(user_input)
+            return self.async_create_entry(title="", data=values)
+        fields = {}
+        for key, domain in (("source", "sensor"), ("notify", "notify")):
+            fields[
+                vol.Optional(
+                    key,
+                    description={"suggested_value": cfg[key]} if cfg.get(key) else {},
+                )
+            ] = EntitySelector(EntitySelectorConfig(domain=domain))
+        fields[vol.Required("interval", default=cfg.get("interval", 0))] = vol.All(
+            vol.Coerce(int), vol.Any(0, vol.Range(min=15, max=1440))
+        )
+        fields[vol.Required("remind", default=cfg.get("remind", 0))] = vol.All(
+            vol.Coerce(int), vol.Range(min=0, max=168)
+        )
+        for key in ("nt", "recovery", "measurements"):
+            fields[vol.Required(key, default=cfg.get(key, False))] = bool
+        return self.async_show_form(step_id="faults", data_schema=vol.Schema(fields))
 
     async def async_step_installer(self, user_input=None):
         errors = {}

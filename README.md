@@ -4,7 +4,7 @@
 
 **Deutsch** · [English](README.en.md) · [Italiano](README.it.md) · [Nederlands](README.nl.md) · [Polski](README.pl.md) · [Français](README.fr.md) · [Español](README.es.md)
 
-**0.10.1 · Geräteerkennung** – Nur Compact C wird eingerichtet. Erkennt SystaTouch einen SystaComfort II oder einen unbekannten Regler, endet die Prüfung vor dem Displayzugriff. Du kannst die anonymisierte Geräteinfo kopieren und [dein Modell melden](https://github.com/captnrexx-ro/SystaTouch/issues/new?template=regler.md). Die Erkennung des SystaComfort II wurde bisher simuliert.
+**Geräteerkennung** – Nur Compact C wird eingerichtet. Erkennt SystaTouch einen SystaComfort II oder einen unbekannten Regler, endet die Prüfung vor dem Displayzugriff. Du kannst die anonymisierte Geräteinfo kopieren und [dein Modell melden](https://github.com/captnrexx-ro/SystaTouch/issues/new?template=regler.md). Die Erkennung des SystaComfort II wurde bisher simuliert.
 
 SystaTouch liest den Paradigma Compact C über das lokale Netzwerk aus. Die Integration bringt ein virtuelles Display, einen Menübaum und ein Beispieldashboard mit. Ein zusätzlicher Server oder ein Cloud-Konto ist dafür nicht erforderlich.
 
@@ -12,15 +12,15 @@ SystaTouch liest den Paradigma Compact C über das lokale Netzwerk aus. Die Inte
 
 **0.9.2** warnt vor Heizkreisänderungen bei unbestätigter Reglersoftware. Änderungen bleiben mit Fachhandwerkerfreigabe und Einzelbestätigung möglich. [Reglerversion bestätigen](https://github.com/captnrexx-ro/SystaTouch/issues/new?template=reglerversion.md). Die deutsche Sprache am Regler ist erforderlich, weil die Integration die Seitentitel prüft. Die isolierten Integrationstests liefen mit Home Assistant Core 2026.12.4. Andere Regler, Displaysprachen, Solar- und Pelletanlagen sind noch nicht bestätigt.
 
-## 🚀 Demnächst
-
-Wir testen 0.11.0 und 0.12.0 bereits im Alltag an einem Paradigma Compact C. Die aktuelle stabile Version ist **0.10.1**.
-
-### 0.11.0 – Störungen erkennen und melden
+## 0.11.0 – Störungen erkennen und melden
 
 - SystaTouch erkennt Fühler- und Kesselstörungen automatisch. Ein geänderter Modbus-Störcode kann zusätzlich eine gezielte Abfrage auslösen.
 - Home Assistant kann auf Wunsch eine Benachrichtigung senden. Für bekannte Fehler der Modula NT gibt es eine Beschreibung und Hinweise zur Fehlersuche.
 - Die erweiterte Diagnose zeigt den Heizkreisstatus und die Ansteuerung der Heizkreispumpe (PHK) in Prozent.
+
+Die [Anleitung zur Störungsüberwachung](ANLEITUNG.md#störungsüberwachung) beschreibt die Einrichtung. Zusätzliche Abfragen und Versand sind standardmäßig aus. Die Diagnosewerte zeigen den Stand der letzten manuellen Abfrage.
+
+## 🚀 Demnächst
 
 ### 0.12.0 – Wartung und Protokolle
 
@@ -56,6 +56,17 @@ Für häufige Messungen empfehlen wir die [Paradigma-Integration von nussfuellun
 - **SystaTouch** für das virtuelle Display, Zeitprogramme auf Abruf und die langfristige Beobachtung von Kesseldruck und Heizkurve. Im Fachhandwerker-Modus lassen sich ausgewählte Heizkreisparameter nach Bestätigung ändern. Bitte vorher die [Anleitung](ANLEITUNG.md) lesen.
 
 Auf unserer Testanlage stellte Paradigma 2.6.4 insgesamt 24 Entitäten bereit, SystaTouch 0.9.2 im Fachhandwerker-Modus 46 und SystaTouch 0.10.0 im selben Modus 52. Dazu zählen auch Bedienelemente. Der Umfang hängt von Anlage und Konfiguration ab. Für überlappende Messwerte empfehlen wir, in der Langzeitstatistik eine Quelle pro Messgröße zu verwenden.
+
+Home Assistant führt die Zeitreihen der beiden Integrationen getrennt. Für unser System haben sich folgende Quellen bewährt.
+
+| Messgröße | Bevorzugte Quelle | Grund |
+| --- | --- | --- |
+| Kesselvorlauf und -rücklauf, Außentemperatur, Warmwasser, Zirkulationsrücklauf | Modbus | Häufige Messungen ohne Displayzugriff |
+| Kesselbetriebsstunden | SystaTouch | Zähler mit Zustandsklasse `total_increasing` |
+| Kesseldruck und Heizkurve | SystaTouch | Zusätzliche Daten vom Display |
+| Störung | Beide | Der Modbus-Störcode kann eine Abfrage auslösen. Die Störungsfelder am Display liefern den Befund. |
+
+Wer bei Ausfall einer Quelle automatisch umschalten möchte, kann einen Template-Sensor mit einer Altersprüfung für den Ersatzwert verwenden. Die bisherigen Zeitreihen bleiben getrennt.
 
 ## Vorschau mit Beispieldaten
 

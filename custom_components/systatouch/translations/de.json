@@ -185,6 +185,12 @@
       },
       "boiler_demand": {
         "name": "Letzte Kesselanforderung"
+      },
+      "circuit_status": {
+        "name": "Letzter Heizkreisstatus"
+      },
+      "pump_phk": {
+        "name": "Letzte Pumpenansteuerung PHK"
       }
     },
     "button": {
@@ -212,7 +218,8 @@
           "page_timeout_s": "Zeitlimit je Menüseite (Sekunden, 4–30)",
           "diagnostic_mode": "Erweiterte Diagnose",
           "installer_enabled": "Fachhandwerker-Modus (Anlagendaten lesen)",
-          "adjust": "Einmalig einen Heizwert ändern (andere Eingaben werden verworfen)"
+          "adjust": "Einmalig einen Heizwert ändern (andere Eingaben werden verworfen)",
+          "fault_setup": "Störungsüberwachung konfigurieren (andere Eingaben verwerfen)"
         }
       },
       "installer": {
@@ -235,6 +242,19 @@
         "description": "{version_notice}**{field}** von {old} {unit} auf **{target} {unit}** ändern? Innerhalb von zwei Minuten bestätigen. Das Display während der Prüfung frei lassen.",
         "data": {
           "confirm": "Diesen Wert am Regler speichern"
+        }
+      },
+      "faults": {
+        "title": "Störungsüberwachung",
+        "description": "Optional. Ein geänderter Modbus-Code löst eine Leseprobe am Display aus. Für E-Mails eine eingerichtete notify-Entität wählen. Ohne Ziel erfolgt kein Versand. Meldungstexte sind deutsch.",
+        "data": {
+          "source": "Paradigma Modbus – Störcode Heizungsregler",
+          "notify": "Benachrichtigungsziel",
+          "interval": "Zusatzabfrage in Minuten (0 aus, 15–1440)",
+          "remind": "Erinnerung in Stunden (0 aus, max. 168)",
+          "nt": "Kessel ist eine Modula NT nach TH-2287",
+          "recovery": "Entwarnung je Störungsfeld senden",
+          "measurements": "Letzte Kesselwerte beifügen"
         }
       }
     },

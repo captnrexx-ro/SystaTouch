@@ -36,7 +36,16 @@ BOILER_FIELDS = (
     ("boiler_type", "Kesseltyp", "", ""),
     ("boiler_demand", "Status Kessel", "", ""),
 )
-BOILER_KEYS = tuple(row[0] for row in BOILER_FIELDS)
+CIRCUIT_FIELDS = (
+    ("circuit_status", "Status", "Heizkreis", ""),
+    ("pump_phk", "Heizkreispumpe PHK", "", "%"),
+)
+CIRCUIT_MENU = menu(ROOM, "Messwerte", 22).labels | {
+    (46, 87): "Einstellungen",
+    (46, 121): "Anlagendaten",
+    (46, 155): "Kontrolle",
+}
+BOILER_KEYS = tuple(row[0] for row in BOILER_FIELDS + CIRCUIT_FIELDS)
 BOILER_MENU = {
     (15, 28): "Kessel",
     (46, 53): "Zähler",
@@ -149,6 +158,17 @@ def water_route(original):
     yield Move(overview, 9 if original == ROOM else None)
 
 
+def circuit_route():
+    """Only the verified last row. Never select pump controls."""
+    yield Move(CIRCUIT_MENU, 21, 155)
+    yield Move(CIRCUIT_MENU, 22, 155, selected=19)
+    for field, key in zip(CIRCUIT_FIELDS, (5, 1), strict=True):
+        labels = {(31, 28): ROOM, (20, 53): field[1]}
+        if field[2]:
+            labels[20, 77] = field[2]
+        yield Move(labels, key, field=field)
+
+
 def boiler_route():
     """Verified Compact C pages. Only open a confirmed selection or go back/next."""
     yield Move(main(37).labels, 37)
@@ -191,6 +211,8 @@ def route(screen):
         )
     for i in range(2, len(FIELDS)):
         yield from visit(screen, i)
+    if screen.boiler:
+        yield from circuit_route()
     yield Move(pages, 1)
     if screen.boiler:
         yield Move(heating, 9)
@@ -293,19 +315,48 @@ class InstallerScreen(p.Screen):
                     if role == ROOM
                     else (23 if self.restore_only else 1)
                 )
-        if m.labels is BOILER_MENU:
+        if m.labels is CIRCUIT_MENU and any(
+            x == 46 and y > 155 for x, y in self.labels
+        ):
+            return p._NO_TOUCH
+        if m.labels is BOILER_MENU or m.labels is CIRCUIT_MENU:
             if self.buttons.get(21) != BUTTONS[21] or 25 in self.buttons:
                 return p._NO_TOUCH
             if key == 22 and ((20 in self.buttons) != (m.y == 87)):
                 return p._NO_TOUCH
         if m.field:
             name, _, _, unit = m.field
-            raw = self.labels.get((300, 133 if unit else 134), "")
-            if m.field in BOILER_FIELDS and (
+            raw = self.labels.get(
+                (300, 133 if unit and name != "pump_phk" else 134), ""
+            )
+            if m.field in BOILER_FIELDS + CIRCUIT_FIELDS and (
                 25 in self.buttons or self.buttons.get(1) != BUTTONS[1]
             ):
                 return p._NO_TOUCH
-            if unit:
+            if m.field in CIRCUIT_FIELDS:
+                if set(self.buttons) - {1, 2, 5, 8, 10}:
+                    return p._NO_TOUCH
+                if name == "pump_phk":
+                    if not re.fullmatch(r"(?:100|[1-9]?[0-9]) %", raw):
+                        return p._NO_TOUCH
+                    self.data[name] = int(raw.split()[0])
+                elif raw in {
+                    "Heizbetrieb",
+                    "Absenkbetrieb",
+                    "Komfortbetrieb",
+                    "Vorhaltezeit",
+                    "Aus Heizgrenze",
+                    "Aus TI",
+                    "WW-Modus",
+                    "Kühlen",
+                    "Frostschutz",
+                    "Aus",
+                    "Estrich trocknen",
+                }:
+                    self.data[name] = raw
+                else:
+                    return p._NO_TOUCH
+            elif unit:
                 if not re.fullmatch(r"-?\d{1,3}(?:[.,]\d+)? " + re.escape(unit), raw):
                     return p._NO_TOUCH
                 value = float(raw.split()[0].replace(",", "."))
@@ -346,7 +397,10 @@ class InstallerScreen(p.Screen):
             return p._NO_TOUCH
         bounds = (
             (20, 36, 260, 206)
-            if key == 21 and m.y != 121 and m.labels is not BOILER_MENU
+            if key == 21
+            and m.y != 121
+            and m.labels is not BOILER_MENU
+            and m.labels is not CIRCUIT_MENU
             else BUTTONS[key]
         )
         if self.buttons.get(key) != bounds:
@@ -368,7 +422,7 @@ class InstallerScreen(p.Screen):
         self.ready = now + self.page_delay
         self.deadline = self.ready + self.page_timeout
         self.move = self.moves.send(role)
-        if m.labels is BOILER_MENU and key == 21:
+        if (m.labels is BOILER_MENU or m.labels is CIRCUIT_MENU) and key == 21:
             return key, 155, m.y - 4
         return key, (x + r) // 2, (m.y if key == 21 else 0) or (y + b) // 2
 

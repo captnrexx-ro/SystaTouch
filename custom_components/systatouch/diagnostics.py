@@ -24,6 +24,11 @@ async def async_get_config_entry_diagnostics(hass, entry):
             "last_failure": coordinator.access.last_failure,
             "retry_pending": coordinator.access.retry_pending,
         },
+        "fault_check": {
+            "status": coordinator.faults.status,
+            "source_configured": bool(coordinator.faults.cfg.get("source")),
+            "last_checked": str(coordinator.faults.checked or ""),
+        },
         "startup": coordinator.startup,
         "settings": {key: options[key] for key in DEFAULTS},
         **(

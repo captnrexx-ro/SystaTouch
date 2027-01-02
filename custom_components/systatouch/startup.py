@@ -11,6 +11,8 @@ from homeassistant.helpers import entity_registry
 from homeassistant.helpers.storage import Store
 
 from . import protocol, worker
+from .faults import FIELDS as FAULT_FIELDS
+from .faults import confirmed_pair
 
 LOG = logging.getLogger(__name__)
 OFFSETS = {
@@ -234,6 +236,14 @@ async def run(hass, entry, options, origin, resume):
             for k in protocol.SECTION_KEYS[name]
             if result.get(k) is not None or (k == "water_target_temp" and k in result)
         }
+        if name == "boiler" and result.get("pressure") is not None:
+            c.faults.boiler = result.copy()
+        if name == "system":
+            for key in FAULT_FIELDS:
+                fresh.pop(key, None)
+            if item["result"] == "complete":
+                fresh.update(confirmed_pair(result, {}))
+                c.faults.accept(result)
         if fresh:
             values.update(fresh, last_read=result["last_read"])
             values["restored"] = sorted(

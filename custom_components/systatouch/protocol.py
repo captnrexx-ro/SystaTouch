@@ -153,6 +153,14 @@ class CommandSequence:
 
 # Verified overview tile and last page per read-only startup section.
 SECTIONS = {"boiler": (0, 2), "heating": (5, 15), "water": (18, 32), "system": (35, 47)}
+# The optional fault-only read must never become a fifth startup session.
+READ_RANGES = {
+    **SECTIONS,
+    "faults": (
+        SECTIONS["system"][0],
+        next(i for i, page in enumerate(ROUTE) if "boiler_fault" in page.values),
+    ),
+}
 SECTION_KEYS = {
     name: frozenset(k for page in ROUTE[first : last + 1] for k in page.values)
     for name, (first, last) in SECTIONS.items()
@@ -207,7 +215,7 @@ class Screen:
                     self.trace.report["steps"][-1].setdefault("missing", []).append(key)
         if (
             touch is None
-            or (self.section and self.step == SECTIONS[self.section][1])
+            or (self.section and self.step == READ_RANGES[self.section][1])
             or (self.boiler_only and page.name == "counters")
         ):
             self.data["complete"] = not self.data.get("missing")
@@ -249,7 +257,7 @@ class Screen:
                 return 30, 150, 145
         elif self.stage == "menu":
             if self.section and self.section != "boiler":
-                self.step = SECTIONS[self.section][0]
+                self.step = READ_RANGES[self.section][0]
                 self.stage = "route"
                 self.deadline = now + self.page_timeout
                 return self._collect(now)

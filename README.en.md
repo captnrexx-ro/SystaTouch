@@ -2,21 +2,21 @@
 
 [Deutsch](README.md) · **English** · [Italiano](README.it.md) · [Nederlands](README.nl.md) · [Polski](README.pl.md) · [Français](README.fr.md) · [Español](README.es.md)
 
-**0.10.1 · Controller discovery** – Setup continues only for Compact C. If SystaTouch detects a SystaComfort II or an unknown controller, it stops before accessing the display. You can copy the anonymous device report and [report your model](https://github.com/captnrexx-ro/SystaTouch/issues/new?template=regler.md). SystaComfort II discovery has only been tested with simulated replies.
+**Controller discovery** – Setup continues only for Compact C. If SystaTouch detects a SystaComfort II or an unknown controller, it stops before accessing the display. You can copy the anonymous device report and [report your model](https://github.com/captnrexx-ro/SystaTouch/issues/new?template=regler.md). SystaComfort II discovery has only been tested with simulated replies.
 
 SystaTouch reads a Paradigma Compact C heating controller directly over the local network. It does not require a separate server or a cloud account. This is an independent community project with no affiliation to the manufacturer.
 
 **Compatibility.** Tested with Compact C 2.20 using German display labels. Home Assistant can use English. The controller must display German text because the reader checks page labels before navigating. Other firmware, solar and pellet systems have not been verified.
 
-## 🚀 Coming soon
-
-We're testing 0.11.0 and 0.12.0 on a Paradigma Compact C in daily use. The current stable release is **0.10.1**.
-
-### 0.11.0 – Fault monitoring and notifications
+## 0.11.0 – Fault monitoring and notifications
 
 - SystaTouch automatically detects sensor and boiler faults. A change in a Modbus fault code can also trigger a targeted check.
 - Home Assistant can send optional notifications. For known Modula NT faults, messages include a description and troubleshooting guidance in German.
 - Extended diagnostics show the heating circuit status and the heating circuit pump command (PHK) as a percentage.
+
+Extra checks and notifications are off by default. In the integration options, select fault monitoring and choose a notify entity or use the `systatouch_fault` event in an automation. Diagnostic values reflect the last manual reading.
+
+## 🚀 Coming soon
 
 ### 0.12.0 – Maintenance and reports
 

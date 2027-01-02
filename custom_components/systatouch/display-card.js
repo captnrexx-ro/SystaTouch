@@ -319,7 +319,7 @@ class SystaTouchDisplay extends HTMLElement {
       .key i{height:9px;width:9px;border-radius:50%}.switches{margin:6px 0 16px}
       .axis{display:flex;justify-content:space-between;font-size:11px;color:var(--secondary-text-color);margin:2px 0}
       .times{font-variant-numeric:tabular-nums;font-size:14px;line-height:1.55;margin-bottom:10px}
-    </style><ha-card><header>SystaTouch <small>0.10.1</small></header>
+    </style><ha-card><header>SystaTouch <small>0.11.0</small></header>
     <section><div class="eyebrow">COMPACT C · LESEMODUS</div><h2 aria-live="polite"></h2>
     <div id="values"></div><nav></nav></section><footer></footer></ha-card>`;
     const el = (tag,parent,text,cls) => {
@@ -359,6 +359,8 @@ class SystaTouchDisplay extends HTMLElement {
         el("b",row,active ? "Kesseldiagnose · Hauptbedienteil" : "Kesseldiagnose");
         if (active) el("p",box,"Sitzungsende um "+new Date(active).toLocaleTimeString());
         if (a.sampled_at) el("p",box,"Zuletzt "+this.demand.state+" · "+new Date(a.sampled_at).toLocaleString());
+        if (a.sampled_at && a.circuit_status && Number.isFinite(a.pump_phk))
+          el("p",box,"Heizkreis: "+a.circuit_status+" · PHK-Ansteuerung: "+a.pump_phk+" %");
         if (status[a.read_status]) el("p",box,status[a.read_status]);
         if (!["reading","closing"].includes(a.read_status)) {
           if (!a.restore_required) btn(row,active?"Aktualisieren":"Diagnose starten",()=>press("read"));

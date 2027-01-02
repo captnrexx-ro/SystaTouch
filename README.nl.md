@@ -4,17 +4,18 @@
 
 Met SystaTouch lees je een Paradigma Compact C uit via je lokale netwerk. Je krijgt een virtueel display met een menuoverzicht. Een extra server of cloudaccount is overbodig.
 
-**Compatibiliteit van 0.10.1** · Getest met Compact C 2.20 en een **Duitstalig display**. De integratie herkent schermen aan de Duitse teksten. Home Assistant mag in het Engels staan. Bij een SystaComfort II of onbekende regelaar stopt de installatie voordat het display wordt geopend. De herkenning van de SystaComfort II is alleen met gesimuleerde antwoorden getest. Je kunt [je model doorgeven](https://github.com/captnrexx-ro/SystaTouch/issues/new?template=regler.md) met de anonieme gegevens uit de configuratie.
+**Compatibiliteit van 0.11.0** · Getest met Compact C 2.20 en een **Duitstalig display**. De integratie herkent schermen aan de Duitse teksten. Home Assistant mag in het Engels staan. Bij een SystaComfort II of onbekende regelaar stopt de installatie voordat het display wordt geopend. De herkenning van de SystaComfort II is alleen met gesimuleerde antwoorden getest. Je kunt [je model doorgeven](https://github.com/captnrexx-ro/SystaTouch/issues/new?template=regler.md) met de anonieme gegevens uit de configuratie.
 
 ## Beschikbare functies
 
 - Bekijk keteldruk, aanvoer- en retourtemperatuur, bedrijfsuren en starts. Volg het verwarmingscircuit, de buitentemperatuur, warm water, circulatie en systeemstatus.
 - Raadpleeg de drie verwarmingsprogramma’s en de tijdprogramma’s voor warm water en circulatie op het virtuele display. Van de SD-kaart zie je alleen de status.
 - In de installateursmodus kun je elf extra instellingen uitlezen en keteldiagnose opvragen. De actuele warmtevraag zegt niets over de werkelijke branderduur. Na elke meting komt het display vrij. Voor de volgende meting is opnieuw aanmelden met de opgeslagen code nodig. De hoofdbediening blijft actief totdat je de diagnose afsluit of 60 minuten niets doet.
+- **0.11.0** — Sensor- en ketelstoringen, optionele meldingen, controle bij een gewijzigde Modbus-storingscode en pompaansturing in procenten.
 
 ## In ontwikkeling
 
-- **0.11.0 en 0.12.0 · In de praktijk getest in proefversies** — Sensor- en ketelstoringen, optionele meldingen, controle bij een gewijzigde Modbus-storingscode en pompaansturing in procenten. Vergelijk instellingen voor en na onderhoud, druk drie soorten rapporten af en exporteer JSON/CSV. Rapporten en tips voor Modula NT zijn in het Duits.
+- **0.12.0** — Vergelijk instellingen voor en na onderhoud, druk drie soorten rapporten af en exporteer JSON/CSV. Rapporten en tips voor Modula NT zijn in het Duits.
 - **0.13.0 · Prototype** — Meetwaarden via UDP 7260 uitlezen terwijl het display vrij blijft.
 - **0.14.0 en 0.15.0 · Gepland** — Meetwaarden op plausibiliteit controleren, optionele kloksynchronisatie onderzoeken en displayteksten in verschillende talen vergelijken.
 

@@ -13,8 +13,10 @@ from homeassistant.helpers.start import async_at_started
 from homeassistant.helpers.storage import Store
 from homeassistant.helpers.update_coordinator import DataUpdateCoordinator, UpdateFailed
 
-from . import protocol, startup, worker
+from . import fault_monitor, protocol, startup, worker
 from .access import Access, history_store, storage
+from .faults import FIELDS as FAULT_FIELDS
+from .faults import confirmed_pair
 from .menu import Menu
 from .pages import ROUTE
 
@@ -237,8 +239,25 @@ async def async_setup_entry(hass: HomeAssistant, entry: SystaEntry) -> bool:
             entry.runtime_data.update_interval = timedelta(
                 seconds=max(1, due - monotonic())
             )
-        startup.remember(coordinator, values)
+        if values.get("pressure") is not None:
+            coordinator.faults.boiler = values.copy()
         previous = coordinator.data or {}
+        fallback = {}
+        if full:
+            pair = confirmed_pair(values, {})
+            if pair:
+                coordinator.faults.accept(values)
+            else:
+                fallback = confirmed_pair(values, previous)
+            for key in FAULT_FIELDS:
+                values.pop(key, None)
+            values.update(pair)
+        startup.remember(coordinator, values)
+        if fallback:
+            values.update(fallback)
+            values["restored"] = sorted(
+                set(previous.get("restored", [])) & fallback.keys()
+            )
         values["scope"] = "full" if full else "boiler"
         if full:
             values["last_full"] = values["last_read"]
@@ -288,6 +307,8 @@ async def async_setup_entry(hass: HomeAssistant, entry: SystaEntry) -> bool:
     entry.runtime_data.access = access
     entry.runtime_data.menu_store = menu_store(hass, entry)
     entry.runtime_data.menu = Menu(await entry.runtime_data.menu_store.async_load())
+    c.faults = fault_monitor.FaultMonitor(hass, entry, options)
+    await c.faults.setup()
     await hass.config_entries.async_forward_entry_setups(entry, PLATFORMS)
     if staged:
 
@@ -344,6 +365,7 @@ async def async_remove_entry(hass, entry):
     await history_store(hass, entry).async_remove()
     await menu_store(hass, entry).async_remove()
     await startup.cache(hass, entry).async_remove()
+    await fault_monitor.storage(hass, entry).async_remove()
 
 
 async def async_unload_entry(hass: HomeAssistant, entry: SystaEntry) -> bool:

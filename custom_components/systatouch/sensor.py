@@ -13,6 +13,7 @@ from homeassistant.helpers.device_registry import DeviceInfo
 from homeassistant.helpers.update_coordinator import CoordinatorEntity
 
 from . import DOMAIN, SLOW_KEYS, SystaEntry
+from .faults import FIELDS
 from .installer import BOILER_KEYS
 from .installer import KEYS as INSTALLATION
 from .pages import ROUTE
@@ -79,6 +80,8 @@ class SystaSensor(CoordinatorEntity, SensorEntity):
             if key == "hours":
                 self._attr_device_class = Class.DURATION
                 self._attr_native_unit_of_measurement = UnitOfTime.HOURS
+        elif key == "pump_phk":
+            self._attr_native_unit_of_measurement = "%"
         elif key == "slope":
             self._attr_native_unit_of_measurement = "K/K"
         elif key in ("boiler_lift", "water_delta", "circulation_delta"):
@@ -104,9 +107,13 @@ class SystaSensor(CoordinatorEntity, SensorEntity):
 
     def _handle_coordinator_update(self):
         # Keep the original report time on boiler polls.
-        if self.translation_key in SLOW_KEYS and (
-            not self.coordinator.last_update_success
-            or (self.coordinator.data or {}).get("scope") == "boiler"
+        if (
+            self.translation_key in SLOW_KEYS
+            and self.translation_key not in FIELDS
+            and (
+                not self.coordinator.last_update_success
+                or (self.coordinator.data or {}).get("scope") == "boiler"
+            )
         ):
             return
         super()._handle_coordinator_update()
@@ -124,6 +131,11 @@ class SystaSensor(CoordinatorEntity, SensorEntity):
                 else None,
                 "restore_required": bool(self.coordinator.needs_restore),
                 "sampled_at": sample.get("sampled_at"),
+                **(
+                    {k: sample.get(k) for k in ("circuit_status", "pump_phk")}
+                    if self.translation_key == "boiler_demand"
+                    else {}
+                ),
                 "read_status": self.coordinator.boiler_status,
             }
 
@@ -148,6 +160,16 @@ class SystaSensor(CoordinatorEntity, SensorEntity):
             self.coordinator.data or {}
         ).get("restored", []):
             return {"systatouch_restored": True}
+        if self.translation_key in FIELDS:
+            monitor = self.coordinator.faults
+            return {
+                "checked_at": monitor.checked.isoformat() if monitor.checked else None,
+                "history": [
+                    e.copy()
+                    for e in monitor.events
+                    if e["field"] == self.translation_key
+                ],
+            }
         return None
 
     @property
